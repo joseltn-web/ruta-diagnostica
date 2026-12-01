@@ -200,6 +200,10 @@ details.sigl{margin:28px 0 8px;border:1px solid var(--line);background:var(--car
 details.sigl summary{cursor:pointer;font-weight:600;padding:12px 0;color:var(--sl)}
 details.sigl dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;margin:4px 0 14px;font-size:15px}
 details.sigl dt{font-weight:700}
+.recx{padding:2px 0 10px 38px}
+.recx input{font-size:15px;padding:8px 10px}
+.fxh{font-size:18px;font-weight:700;color:var(--sl);margin:22px 0 2px}
+.fxd{margin:0 0 6px;font-size:15px;color:var(--mut)}
 details.sigl dd{margin:0}
 #main h2{background:var(--sl);color:#fff;padding:10px 14px;font-size:24px;margin:0 0 10px}
 #main h3{display:block;background:var(--pan);border-left:6px solid var(--sl);padding:9px 12px;color:#123b4d;font-size:18px;line-height:1.25;margin:24px 0 10px}
@@ -351,7 +355,7 @@ function opTargets(c, o) {
   const res = new Set(); parts.forEach(pt => { let best = -1, bs = 0; c.fichas.forEach((f, j) => { const v = sim(pt, f.nombre); if (v > bs) { bs = v; best = j; } }); if (bs >= .6) res.add(best); });
   return [...res];
 }
-const blank = () => ({caso:{nombre:'',edad:'',notas:''}, desc:{}, sx:{}, cat:null, fi:null, fs:{}, dx:[], step:'caso', tab:'amp', q:'', sample:false});
+const blank = () => ({caso:{nombre:'',edad:'',notas:''}, desc:{}, sx:{}, cat:null, fi:null, fs:{}, dx:[], form:{base:null, fx:{}, fo:{pre:'', prec:'', mant:'', prot:''}}, rec:{sel:{}, enf:'', sem:'', otra:''}, step:'caso', tab:'amp', q:'', sample:false});
 let S;
 
 function load() { try { const v = localStorage.getItem(KEY); if (v) return Object.assign(blank(), JSON.parse(v), {ask:null, confirmNew:false}); } catch (e) {} return blank(); }
@@ -635,15 +639,19 @@ function expData() {
   const paras = String(S.caso.notas || '').split(/\n+/).map(p => p.trim()).filter(Boolean);
   return {sx, dx, paras, fecha:new Date().toLocaleDateString('es-DO', {day:'2-digit', month:'2-digit', year:'numeric'})};
 }
-function summaryPlain() { const E = expData(); const L = [];
+function summaryPlain() { const E = expData(); const L = []; let n = 0; const sec = t => L.push('', (++n) + '. ' + t, '');
   L.push('FORMULACIÓN DIAGNÓSTICA', 'Según el DSM-5-TR', '');
-  L.push('Caso: ' + (S.caso.nombre || '—') + (S.caso.edad ? '    Edad: ' + S.caso.edad + ' años' : '') + '    Fecha: ' + E.fecha, '');
-  if (E.paras.length) { L.push('1. DESCRIPCIÓN DEL CASO', ''); E.paras.forEach(p => L.push(p, '')); }
-  L.push('2. IMPRESIÓN DIAGNÓSTICA', '');
-  if (E.dx.length) E.dx.forEach(d => { L.push((d.tipo ? d.tipo + ': ' : '   ') + d.code + ' ' + d.name + (d.crit ? '  [' + d.crit + ']' : '')); const q = difL(d); if (q.det.length) { L.push('   Diagnóstico diferencial:'); q.det.forEach(([n, r]) => L.push('   - ' + n + ': ' + r)); } if (q.rest.length) L.push('   ' + (q.det.length ? 'Otros diagnósticos diferenciales descartados: ' : 'Diagnóstico diferencial descartado: ') + q.rest.join('; ')); if (q.rev.length) L.push('   Diagnóstico diferencial por revisar: ' + q.rev.join('; ')); });
+  L.push('Caso: ' + (S.caso.nombre || '—') + (S.caso.edad ? '    Edad: ' + S.caso.edad + ' años' : '') + '    Fecha: ' + E.fecha);
+  if (E.paras.length) { sec('DESCRIPCIÓN DEL CASO'); E.paras.forEach(p => L.push(p, '')); }
+  if (S.dx.length) { sec('FORMULACIÓN DEL CASO'); if (formBase()) L.push(formBase(), ''); FACT.forEach(([k, l]) => { const t = factText(k); if (t) L.push(l + ': ' + t); }); }
+  sec('IMPRESIÓN DIAGNÓSTICA');
+  if (E.dx.length) { const multi = E.dx.filter(d => d.tipo).length > 1; E.dx.forEach(d => L.push((d.tipo ? d.tipo + ': ' : '   ') + d.code + ' ' + d.name + (d.crit ? '  [' + d.crit + ']' : '')));
+    E.dx.filter(d => d.conf.length || d.rev.length).forEach(d => { const q = difL(d); L.push('', 'Diagnóstico diferencial' + (multi ? ' — ' + d.name.split(',')[0] : ''));
+      q.det.forEach(([nn, r]) => L.push(nn + ': ' + r)); if (q.rest.length) L.push((q.det.length ? 'Otros diagnósticos descartados: ' : 'Diagnósticos descartados: ') + q.rest.join('; ') + '.'); if (q.rev.length) L.push('Por revisar: ' + q.rev.join('; ') + '.'); }); }
   else L.push('Sin diagnósticos añadidos.');
-  L.push('', '3. DESCARTES INICIALES', ''); D.descartes.forEach((d, i) => L.push('- ' + d[0] + ' ' + ({si:'Sí', no:'No', ns:'No sé'}[S.desc[i]] || 'Sin responder')));
-  if (E.sx.length) { L.push('', '4. SIGNOS Y SÍNTOMAS OBSERVADOS', ''); E.sx.forEach(a => { const cs = a.gen ? [] : chOf(a); L.push('- ' + a.a + ': ' + a.s + (cs.length ? ' (' + cs.map(CN).join(', ') + ')' : '')); }); }
+  sec('DESCARTES INICIALES'); D.descartes.forEach((d, i) => L.push('- ' + d[0] + ' ' + ({si:'Sí', no:'No', ns:'No sé'}[S.desc[i]] || 'Sin responder')));
+  if (E.sx.length) { sec('SIGNOS Y SÍNTOMAS OBSERVADOS'); E.sx.forEach(a => { const cs = a.gen ? [] : chOf(a); L.push('- ' + a.a + ': ' + a.s + (cs.length ? ' (' + cs.map(CN).join(', ') + ')' : '')); }); }
+  const R = recList(); if (R.length) { sec('RECOMENDACIONES'); R.forEach(r => L.push('- ' + r + '.')); }
   if (riskOn()) L.push('', 'ATENCIÓN: riesgo de suicidio o violencia señalado; evaluar y registrar.');
   L.push('', 'Nota: ' + NOTE); return L.join('\n'); }
 function summaryHTML() { const E = expData();
@@ -656,23 +664,100 @@ function summaryHTML() { const E = expData();
   let h = `<div style="${F}">`;
   h += P('<b>FORMULACIÓN DIAGNÓSTICA</b>', 'text-align:center;margin:0 0 2pt') + P('Según el DSM-5-TR', 'text-align:center;margin:0 0 12pt');
   h += P(`<b>Caso:</b> ${esc(S.caso.nombre || '—')}${S.caso.edad ? ` &nbsp;&nbsp; <b>Edad:</b> ${esc(S.caso.edad)} años` : ''} &nbsp;&nbsp; <b>Fecha:</b> ${E.fecha}`);
-  if (E.paras.length) { h += H('1. Descripción del caso'); E.paras.forEach(p => { h += P(esc(p), 'text-align:justify'); }); }
-  h += H('2. Impresión diagnóstica');
+  let n = 0; const HN = t => H((++n) + '. ' + t);
+  if (E.paras.length) { h += HN('Descripción del caso'); E.paras.forEach(p => { h += P(esc(p), 'text-align:justify'); }); }
+  if (S.dx.length) { h += HN('Formulación del caso'); if (formBase()) formBase().split(/\n+/).forEach(p => { h += P(esc(p), 'text-align:justify'); }); FACT.forEach(([k, l]) => { const t = factText(k); if (t) h += P(`<b>${l}:</b> ${esc(t)}`, 'text-align:justify'); }); }
+  h += HN('Impresión diagnóstica');
   if (E.dx.length) { h += table(['Tipo', 'Código', 'Diagnóstico', 'Criterios DSM-5-TR'], E.dx.map(d => [`<b>${esc(d.tipo)}</b>`, `<b>${esc(d.code)}</b>`, `<b>${esc(d.name)}</b>`, esc(d.crit)]));
-    E.dx.filter(d => d.conf.length || d.rev.length).forEach(d => { const q = difL(d); const nmx = esc(d.name.split(',')[0]); if (q.det.length) { h += P(`<b>Diagnóstico diferencial (${nmx}):</b>`); q.det.forEach(([n, r]) => { h += P(`<b>${esc(n)}:</b> ${esc(r)}`); }); } if (q.rest.length) h += P(`<b>${q.det.length ? 'Otros diagnósticos diferenciales descartados' : 'Diagnóstico diferencial descartado'} (${nmx}):</b> ${q.rest.map(esc).join('; ')}.`); if (q.rev.length) h += P(`<b>Diagnóstico diferencial por revisar (${nmx}):</b> ${q.rev.map(esc).join('; ')}.`); }); }
+    const multi = E.dx.filter(d => d.tipo).length > 1;
+    E.dx.filter(d => d.conf.length || d.rev.length).forEach(d => { const q = difL(d); h += P(`<b>Diagnóstico diferencial${multi ? ' — ' + esc(d.name.split(',')[0]) : ''}</b>`, 'margin-top:14pt');
+      q.det.forEach(([nn, r]) => { h += P(`<b>${esc(nn)}:</b> ${esc(r)}`, 'text-align:justify'); });
+      if (q.rest.length) h += P(`<b>${q.det.length ? 'Otros diagnósticos descartados' : 'Diagnósticos descartados'}:</b> ${q.rest.map(esc).join('; ')}.`, 'text-align:justify');
+      if (q.rev.length) h += P(`<b>Por revisar:</b> ${q.rev.map(esc).join('; ')}.`); }); }
   else h += P('Sin diagnósticos añadidos.');
-  h += H('3. Descartes iniciales') + table(['Pregunta', 'Respuesta'], D.descartes.map((d, i) => [esc(d[0]), `<b>${{si:'Sí', no:'No', ns:'No sé'}[S.desc[i]] || 'Sin responder'}</b>`]));
-  if (E.sx.length) { h += H('4. Signos y síntomas observados') + table(['Área', 'Signo o síntoma', 'Capítulo relacionado'], E.sx.map(a => { const cs = a.gen ? [] : chOf(a); return [esc(a.a), esc(a.s), esc(cs.map(CN).join(', ') || '—')]; })); }
+  h += HN('Descartes iniciales') + table(['Pregunta', 'Respuesta'], D.descartes.map((d, i) => [esc(d[0]), `<b>${{si:'Sí', no:'No', ns:'No sé'}[S.desc[i]] || 'Sin responder'}</b>`]));
+  if (E.sx.length) { h += HN('Signos y síntomas observados') + table(['Área', 'Signo o síntoma', 'Capítulo relacionado'], E.sx.map(a => { const cs = a.gen ? [] : chOf(a); return [esc(a.a), esc(a.s), esc(cs.map(CN).join(', ') || '—')]; })); }
+  { const R = recList(); if (R.length) { h += HN('Recomendaciones'); R.forEach(r => { h += P('• ' + esc(r) + '.', 'margin:0 0 4pt 12pt'); }); } }
   if (riskOn()) h += `<table style="border-collapse:collapse;width:100%;margin:10pt 0" cellpadding="0" cellspacing="0"><tr><td style="${TD}border:2px solid #000"><b>ATENCIÓN:</b> riesgo de suicidio o violencia señalado; evaluar y registrar.</td></tr></table>`;
   h += P(`<i><b>Nota:</b> ${esc(NOTE)}</i>`, 'margin-top:12pt;text-align:justify');
   return h + '</div>'; }
+const xn = (f, i) => (f.confx && f.confx[i]) || f.conf[i];
+const dxName = x => String(x.texto).split('\n')[0].replace(/^[A-Z]\d[\w.]*(?:\s*(?:,|y)\s*[A-Z]\d[\w.]*)*\s+/, '');
+function fichaOf(x) { const [c, j] = String(x.key || '').split('-').map(Number); return ((D.cats[c - 1] || {}).fichas || [])[j]; }
+function critRange(f) { const L = ((f && f.items) || []).map(it => (String(it.t).match(/^([A-Z])\.\s/) || [])[1]).filter(Boolean); return L.length > 1 ? L[0] + '–' + L[L.length - 1] : (L[0] || ''); }
+const lcj = t => lc1(String(t).trim().replace(/\.$/, ''));
+const joinY = a => a.length < 2 ? (a[0] || '') : a.some(x => /,| y /.test(x)) ? a.join('; ') : a.slice(0, -1).join(', ') + ' y ' + a[a.length - 1];
+function autoForm() {
+  if (!S.dx.length) return '';
+  const p = S.dx.find(x => x.ok) || S.dx[0]; const f = fichaOf(p); const cn = +String(p.key).split('-')[0]; const name = lc1(dxName(p));
+  const nom = String(S.caso.nombre || '').trim(), ed = String(S.caso.edad || '').trim();
+  const who = nom ? nom + (ed ? ', de ' + ed + ' años,' : '') : 'La persona evaluada' + (ed ? ', de ' + ed + ' años,' : '');
+  const all = Object.keys(S.sx).map(i => D.amp[i]).filter(a => a && !a.gen); let sx = all.filter(a => chOf(a).includes(cn)); if (!sx.length) sx = all;
+  let t = who + ' presenta un cuadro' + (f && f.dur && p.ok ? ' con una evolución de ' + lcj(f.dur) : '') + (sx.length ? ', con los siguientes signos y síntomas: ' + joinY(sx.map(a => lcj(a.s))) : '') + '.';
+  if (S.desc[3] === 'si') t += ' Los síntomas causan malestar clínicamente significativo o deterioro del funcionamiento.';
+  const no = []; if (S.desc[0] === 'no') no.push('al consumo de sustancias o medicamentos'); if (S.desc[1] === 'no') no.push('a otra afección médica');
+  if (no.length) t += ' El cuadro no se atribuye ' + no.join(' ni ') + '.';
+  if (S.desc[2] === 'no') t += ' No corresponde a una reacción esperable ni culturalmente aceptada.';
+  if (riskOn()) t += ' Se señala riesgo de suicidio o violencia, que requiere evaluación inmediata.';
+  const L = critRange(f);
+  t += p.ok ? (p.full ? ' Cumple los criterios ' + (L ? L + ' ' : '') + 'para el diagnóstico de ' + name + ' según el DSM-5-TR.' : ' Cumple los requisitos para el diagnóstico de ' + name + ' según el DSM-5-TR.')
+    : p.pend ? ' Se plantea como hipótesis diagnóstica ' + name + '; quedan por revisar los criterios ' + p.falta + '.'
+    : ' Se planteó como hipótesis ' + name + ', pero no se cumplen todos sus criterios' + (p.falta ? ' (' + p.falta + ')' : '') + '.';
+  const com = S.dx.filter(x => x !== p && x.ok).map(x => lc1(dxName(x)));
+  if (com.length) t += ' Además, cumple los criterios para el diagnóstico de ' + joinY(com) + '.';
+  return t;
+}
+const FACT = [
+  ['pre', 'Factores predisponentes', 'Lo que hacía vulnerable a la persona desde antes del problema.', [['Antecedentes familiares de trastornos mentales'], ['Rasgos de personalidad', 'perfeccionismo, inseguridad, impulsividad…'], ['Experiencias adversas en la infancia'], ['Enfermedad médica crónica'], ['Episodios previos del mismo problema']]],
+  ['prec', 'Factores desencadenantes', 'Lo que ocurrió cuando empezó el problema.', [['Estrés laboral o académico'], ['Problemas económicos'], ['Pérdida o duelo'], ['Conflicto de pareja o familiar'], ['Cambio importante de vida', 'mudanza, separación, nacimiento…'], ['Enfermedad propia o de un familiar'], ['Experiencia traumática']]],
+  ['mant', 'Factores mantenedores', 'Lo que hace que el problema continúe.', [['Evitación de situaciones'], ['Aislamiento social'], ['Consumo de sustancias'], ['Pensamientos o creencias negativas'], ['El estrés continúa'], ['Falta de apoyo']]],
+  ['prot', 'Factores protectores', 'Lo que tiene a su favor para mejorar.', [['Apoyo de la familia o la pareja'], ['Empleo o estudios'], ['Reconoce el problema y busca ayuda'], ['Buena red social'], ['Creencias religiosas o espirituales'], ['Buena salud física']]]];
+function factText(k) { const g = FACT.find(x => x[0] === k); const fx = (S.form.fx || {}), fo = (S.form.fo || {});
+  const L = g[3].map((it, j) => fx[k + '-' + j] ? lc1(it[0]) : null).filter(Boolean); const o = String(fo[k] || '').trim(); if (o) L.push(lcj(o));
+  return L.length ? joinY(L) + '.' : ''; }
+const formBase = () => (S.form.base != null ? S.form.base : autoForm()).trim();
+const RECG = [['psed', 'Psicoeducación sobre el diagnóstico y su manejo'], ['pter', 'Psicoterapia'], ['med', 'Evaluación médica complementaria'], ['psiq', 'Referir a psiquiatría para valorar tratamiento farmacológico'], ['seg', 'Seguimiento y reevaluación']];
+function recCond() {
+  const r = []; const sxA = Object.keys(S.sx).map(i => D.amp[i]).filter(Boolean); const chs = new Set();
+  S.dx.forEach(x => chs.add(+String(x.key).split('-')[0])); sxA.forEach(a => (a.gen ? [] : chOf(a)).forEach(c => chs.add(c)));
+  const crit = S.dx.some(x => { const f = fichaOf(x), st = S.fs[x.key]; return f && st && st.chk && f.items.some((it, k) => st.chk[k] && /sueñ|dorm|insomn/i.test(it.t)); });
+  if (riskOn()) r.push(['ries', 'Evaluación del riesgo y elaboración de un plan de seguridad']);
+  if (crit || chs.has(12) || sxA.some(a => a.a === 'Sueño' || /sueñ|dorm|insomn/i.test(a.s))) r.push(['sue', 'Higiene del sueño']);
+  if (S.desc[0] === 'si' || chs.has(16) || sxA.some(a => a.a === 'Consumo de sustancias y juego')) r.push(['cons', 'Intervención sobre el consumo de sustancias']);
+  if ([5, 6, 7].some(c => chs.has(c))) r.push(['ans', 'Entrenamiento en técnicas de manejo de la ansiedad y relajación']);
+  const age = parseFloat(S.caso.edad); if (age < 18) r.push(['fam', 'Orientación a la familia o cuidadores y coordinación con la escuela']);
+  return r;
+}
+function recText(id, l) { if (id === 'pter') return 'Psicoterapia' + (S.rec.enf.trim() ? ' con enfoque ' + S.rec.enf.trim() : ''); if (id === 'seg') return 'Seguimiento y reevaluación' + (S.rec.sem.trim() ? ' en ' + S.rec.sem.trim() + ' semanas' : ' periódica'); return l; }
+function recList() { const L = RECG.concat(recCond()).filter(([id]) => S.rec.sel[id]).map(([id, l]) => recText(id, l)); if (S.rec.sel.otra && S.rec.otra.trim()) L.push(S.rec.otra.trim()); return L; }
+function vForm() {
+  if (!S.dx.length) return '';
+  const fx = S.form.fx || {}, fo = S.form.fo || {};
+  return `<h3>Formulación del caso</h3><p class="lead">El párrafo base se arma con lo que usted escribió y marcó. Revíselo y corríjalo si hace falta.</p>
+  <label class="lbl" for="fm-base">Párrafo base</label><textarea id="fm-base" data-fm="base" style="min-height:160px">${esc(formBase())}</textarea>
+  <div class="btns"><button class="btn ghost" data-act="fbase">Deshacer cambios del párrafo</button></div>
+  <div class="panel"><b>Factores del caso (modelo de las 4 P).</b> Es opcional. El modelo de las 4 P se usa para formular casos clínicos: explica <b>por qué</b> a esta persona le ocurre esto, y por qué ahora. Marque lo que aplica según la entrevista y la historia del caso; lo que no marque no sale en el expediente.</div>
+  ${FACT.map(([k, l, d, its]) => `<p class="fxh">${l}</p><p class="fxd">${d}</p>
+    ${its.map(([t, ej], j) => `<label class="chk ${fx[k + '-' + j] ? 'on' : ''}"><input type="checkbox" data-fx="${k}-${j}" ${fx[k + '-' + j] ? 'checked' : ''}><span>${esc(t)}${ej ? ` <span class="mut">(${esc(ej)})</span>` : ''}</span></label>`).join('')}
+    <div class="recx"><input type="text" data-fo="${k}" placeholder="Otro (opcional)" value="${esc(fo[k] || '')}"></div>`).join('')}`;
+}
+function vRec() {
+  if (!S.dx.length) return '';
+  const row = ([id, l]) => `<label class="chk ${S.rec.sel[id] ? 'on' : ''}"><input type="checkbox" data-rec="${id}" ${S.rec.sel[id] ? 'checked' : ''}><span>${esc(l)}</span></label>`
+    + (id === 'pter' ? `<div class="recx"><input type="text" data-rf="enf" placeholder="Enfoque (p. ej., cognitivo-conductual)" value="${esc(S.rec.enf)}"></div>` : id === 'seg' ? `<div class="recx"><input type="text" data-rf="sem" placeholder="¿En cuántas semanas? (opcional)" value="${esc(S.rec.sem)}"></div>` : '');
+  const cond = recCond();
+  return `<h3>Recomendaciones</h3><p class="lead">Marque las que apliquen. Las que van al expediente son solo las marcadas.</p>
+  ${RECG.map(row).join('')}${cond.length ? `<p class="cgt" style="margin-top:12px">Según lo marcado en este caso:</p>${cond.map(row).join('')}` : ''}
+  <label class="chk ${S.rec.sel.otra ? 'on' : ''}"><input type="checkbox" data-rec="otra" ${S.rec.sel.otra ? 'checked' : ''}><span>Otra</span></label><div class="recx"><input type="text" data-rf="otra" placeholder="Escriba otra recomendación" value="${esc(S.rec.otra)}"></div>`;
+}
 function vRes() {
   const rk = ranking();
   return `<h2>Resultado</h2><p class="lead">Expediente del caso para copiar en su informe o estudio de caso. Confirme todo en el DSM-5-TR antes de concluir.</p>
   ${S.dx.length ? S.dx.map((x, i) => `<div class="card"><span class="mut">${dxLabel(x)}</span><div class="dx">${dxHTML(x.texto)}</div>
     <p>${x.ok ? `<span class="cnt">${x.full ? 'Cumple todos los criterios diagnósticos del DSM-5-TR.' : 'Cumple los requisitos marcados en la ficha.'}</span>` : `<span class="flag">${esc(noTxt(x))}</span>`}</p>
-    ${(() => { const q = difL(x); return (q.det.length ? `<p><b>Diferencial (en el informe):</b></p><ul class="dfl">${q.det.map(([n, r]) => `<li><b>${esc(n)}:</b> ${esc(r)}</li>`).join('')}</ul>` : '') + (q.rest.length ? `<p><b>${q.det.length ? 'Otros descartados' : 'Diferencial descartado'}:</b> ${q.rest.map(esc).join(' · ')}</p>` : '') + (q.rev.length ? `<p><b>Diferencial por revisar:</b> ${q.rev.map(esc).join(' · ')}</p>` : ''); })()}
+    ${(() => { const q = difL(x); return (q.det.length ? `<p><b>Diferencial (en el informe):</b></p><ul class="dfl">${q.det.map(([n, r]) => `<li><b>${esc(n)}:</b> ${esc(r)}</li>`).join('')}</ul>` : '') + (q.rest.length ? `<p><b>${q.det.length ? 'Otros diagnósticos descartados' : 'Diagnósticos descartados'}:</b> ${q.rest.map(esc).join(' · ')}</p>` : '') + (q.rev.length ? `<p><b>Por revisar:</b> ${q.rev.map(esc).join(' · ')}</p>` : ''); })()}
     <button class="btn ghost" data-rm="${i}">Quitar</button></div>`).join('') : `<div class="panel"><b>Todavía no hay diagnósticos.</b> El diagnóstico pasa aquí solo cuando, en la ficha del trastorno, pulsa el botón rojo «Añadir al resultado» (al final de la ficha). Puede añadir más de uno si hay comorbilidad.<div class="btns">${curF() ? `<button class="btn red" data-step="ficha">Volver a la ficha: ${esc(cleanName(curF().nombre))}</button>` : `<button class="btn red" data-step="cat">Ir a Capítulo</button>`}</div></div>`}
+  ${vForm()}${vRec()}
   <h3>Descartes</h3><ul>${D.descartes.map((d, i) => `<li>${esc(d[0])} <b>${{si:'Sí',no:'No',ns:'No sé'}[S.desc[i]] || 'Sin responder'}</b></li>`).join('')}</ul>
   <h3>Capítulos según los síntomas</h3>${rk.length ? rk.map(r => `<p>${esc(cat(r.n).nombre)}: <b>${r.v}</b></p>`).join('') : '<p class="mut">Sin síntomas marcados.</p>'}
   <div class="btns"><button class="btn" data-act="copy">Copiar expediente</button>${S.dx.length ? '<button class="btn ghost" data-act="comor">+ Agregar comorbilidad</button>' : ''}<button class="btn new" data-act="new">${S.confirmNew ? '¿Borrar el caso actual? Pulse otra vez' : '+ Nuevo caso'}</button></div>
@@ -708,7 +793,7 @@ function refreshSide() { document.getElementById('exp').innerHTML = vExp(); docu
 function toast(t) { const el = document.getElementById('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove('show'), 1800); }
 function go(step) { S.step = step; S.confirmNew = false; S.ask = null; render(); window.scrollTo(0, 0); }
 function addDx() { const f = curF(); const st = fst(); const e = evalF(f, st); const ok = allOK(f, st, e);
-  S.dx.push({texto:dxText(f, st), ok, pend:!!f.full && e.status === 'pend', full:!!f.full, falta:f.full ? (e.status === 'pend' ? pendTxt(e) : noTxtL(e)) : '', conf:f.conf.filter((x, i) => st.conf[i]), confr:f.conf.map((x, i) => st.conf[i] && st.inc && st.inc[i] ? [x, (f.dq && f.dq[i] && f.dq[i][3]) || ''] : null).filter(Boolean), rev:f.conf.filter((x, i) => st.rev && st.rev[i]), key:fkey()});
+  S.dx.push({texto:dxText(f, st), ok, pend:!!f.full && e.status === 'pend', full:!!f.full, falta:f.full ? (e.status === 'pend' ? pendTxt(e) : noTxtL(e)) : '', conf:f.conf.map((x, i) => st.conf[i] ? xn(f, i) : null).filter(Boolean), confr:f.conf.map((x, i) => st.conf[i] && st.inc && st.inc[i] ? [xn(f, i), (f.dq && f.dq[i] && f.dq[i][3]) || ''] : null).filter(Boolean), rev:f.conf.map((x, i) => st.rev && st.rev[i] ? xn(f, i) : null).filter(Boolean), key:fkey()});
   const nOk = S.dx.filter(x => x.ok).length; toast(!ok ? (S.dx[S.dx.length - 1].pend ? 'Añadido como pendiente de revisar' : 'Añadido como hipótesis no confirmada') : nOk > 1 ? 'Añadido como comorbilidad' : 'Añadido como diagnóstico principal'); }
 function dxLabel(x) { if (!x.ok) return x.pend ? 'Pendiente de revisar' : 'Hipótesis no confirmada'; const okList = S.dx.filter(y => y.ok); return okList.indexOf(x) > 0 ? 'Comorbilidad' : 'Diagnóstico principal'; }
 const noTxt = x => x.pend ? 'Faltan por revisar los criterios ' + x.falta + ' del DSM-5-TR: todavía no hay resultado.' : x.full ? 'No cumple todos los criterios del DSM-5-TR' + (x.falta ? ' (no cumple: ' + x.falta + ')' : '') + ': no se puede dar este diagnóstico.' : 'No cumple todos los requisitos marcados en la ficha.';
@@ -747,6 +832,7 @@ document.addEventListener('click', ev => {
   if (d.pm != null) { const st = fst(); st.codes = Object.assign({}, st.codes); if (st.codes[d.pm]) delete st.codes[d.pm]; else st.codes[d.pm] = true; return render(true); }
   if (d.mr != null || d.mc != null) { const st = fst(); st.code = Object.assign({}, st.code && typeof st.code === 'object' ? st.code : {}); const key = d.mr != null ? 'r' : 'c'; const v = +(d.mr != null ? d.mr : d.mc); st.code[key] = st.code[key] === v ? null : v; return render(true); }
   if (d.act === 'comor') { const used = new Set(S.dx.map(x => +String(x.key).split('-')[0])); const nx = ranking().find(r => !used.has(r.n)); S.cat = nx ? nx.n : null; S.fi = null; S.hl = []; S.confirmNew = false; go('cat'); toast(nx ? 'Siguiente capítulo probable. Puede elegir otro en el selector' : 'Elija el capítulo del otro trastorno'); return; }
+  if (d.act === 'fbase') { S.form.base = null; return render(true); }
   if (d.dqa) { const st = fst(); st.rev = st.rev || {}; const [i, v] = d.dqa.split(':'); const cur = st.conf[i] ? 'no' : st.rev[i] ? 'si' : ''; delete st.conf[i]; delete st.rev[i]; if (cur !== v) { if (v === 'no') st.conf[i] = true; else st.rev[i] = true; } return render(true); }
   if (d.vc != null && d.vc !== '') { const st = fst(); st.vc = st.vc || {}; st.vc[d.vc] = !st.vc[d.vc]; return render(true); }
   if (d.go) { const [c, j] = d.go.split('-').map(Number); S.cat = c; S.fi = j; S.hl = []; return go('ficha'); }
@@ -763,6 +849,8 @@ document.addEventListener('click', ev => {
 });
 document.addEventListener('change', ev => {
   const t = ev.target; const d = t.dataset;
+  if (d.fx) { S.form.fx = S.form.fx || {}; if (t.checked) S.form.fx[d.fx] = true; else delete S.form.fx[d.fx]; t.closest('.chk').classList.toggle('on', t.checked); return save(); }
+  if (d.rec) { S.rec.sel = S.rec.sel || {}; if (t.checked) S.rec.sel[d.rec] = true; else delete S.rec.sel[d.rec]; t.closest('.chk').classList.toggle('on', t.checked); return save(); }
   if (d.sx) { if (t.checked) S.sx[d.sx] = true; else delete S.sx[d.sx]; t.closest('.chk').classList.toggle('on', t.checked);
     const det = t.closest('details'); if (det) { const n = det.querySelectorAll('input:checked').length; det.querySelector('.cnt').textContent = n ? n + ' marcado' + (n > 1 ? 's' : '') : ''; } S.sample = false; return refreshSide(); }
   if (d.ck != null && d.ck !== '') { const st = fst(); if (t.checked) { st.chk[d.ck] = true; delete st.off[d.ck]; } else { delete st.chk[d.ck]; if (st.auto[d.ck]) { delete st.auto[d.ck]; st.off[d.ck] = true; } } return render(true); }
@@ -779,6 +867,9 @@ document.addEventListener('change', ev => {
 });
 document.addEventListener('input', ev => {
   const t = ev.target;
+  if (t.dataset.fm) { S.form[t.dataset.fm] = t.value; return save(); }
+  if (t.dataset.fo) { S.form.fo = S.form.fo || {}; S.form.fo[t.dataset.fo] = t.value; return save(); }
+  if (t.dataset.rf) { S.rec[t.dataset.rf] = t.value; return save(); }
   if (t.dataset.f) { S.caso[t.dataset.f] = t.value; return refreshSide(); }
   if (t.id === 'q') { S.q = t.value; const pos = t.selectionStart; render(true); const n = document.getElementById('q'); n.focus(); n.setSelectionRange(pos, pos); return; }
   if (t.id === 'nom' || t.id === 'esp') { const st = fst(); st[t.id] = t.value; const f = curF(); document.getElementById('dxprev').innerHTML = dxHTML(dxText(f, st)); return refreshSide(); }
@@ -792,7 +883,7 @@ import { initializeAuth, indexedDBLocalPersistence, browserLocalPersistence, inM
 import { getFirestore, collection, getDocs, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 const cfg = {"apiKey": "AIzaSyD-7bV0ed4u8yEqjeg3Lb2iCoY4aiI1sNQ", "authDomain": "ruta-diagnostica.firebaseapp.com", "projectId": "ruta-diagnostica", "storageBucket": "ruta-diagnostica.firebasestorage.app", "messagingSenderId": "1029813580972", "appId": "1:1029813580972:web:cfbb7f6e10edd0e6791b09"};
 const APPCHECK_KEY = "6Le4EzsuAAAAAPH9YjO7X7jQj_WrYQbJ6Cl0ypNl";
-const VER = "25";
+const VER = "28";
 const msg = t => { document.getElementById('bootmsg').innerHTML = t; };
 let db, auth;
 function init() {
