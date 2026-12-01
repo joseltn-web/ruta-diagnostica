@@ -792,18 +792,24 @@ import { initializeAuth, indexedDBLocalPersistence, browserLocalPersistence, inM
 import { getFirestore, collection, getDocs, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 const cfg = {"apiKey": "AIzaSyD-7bV0ed4u8yEqjeg3Lb2iCoY4aiI1sNQ", "authDomain": "ruta-diagnostica.firebaseapp.com", "projectId": "ruta-diagnostica", "storageBucket": "ruta-diagnostica.firebasestorage.app", "messagingSenderId": "1029813580972", "appId": "1:1029813580972:web:cfbb7f6e10edd0e6791b09"};
 const APPCHECK_KEY = "";
-const VER = "23";
+const VER = "24";
 const msg = t => { document.getElementById('bootmsg').innerHTML = t; };
-let db;
-async function boot() {
+let db, auth;
+function init() {
   const app = initializeApp(cfg);
   if (APPCHECK_KEY) {
-    const { initializeAppCheck, ReCaptchaEnterpriseProvider } = await import("https://www.gstatic.com/firebasejs/13.4.0/firebase-app-check.js");
-    initializeAppCheck(app, { provider: new ReCaptchaEnterpriseProvider(APPCHECK_KEY), isTokenAutoRefreshEnabled: true });
+    return import("https://www.gstatic.com/firebasejs/13.4.0/firebase-app-check.js").then(({ initializeAppCheck, ReCaptchaEnterpriseProvider }) => { initializeAppCheck(app, { provider: new ReCaptchaEnterpriseProvider(APPCHECK_KEY), isTokenAutoRefreshEnabled: true }); return app; });
   }
-  const auth = initializeAuth(app, { persistence: [indexedDBLocalPersistence, browserLocalPersistence, inMemoryPersistence] });
-  if (!auth.currentUser) await signInAnonymously(auth);
+  return Promise.resolve(app);
+}
+const ready = init().then(app => {
+  auth = initializeAuth(app, { persistence: [indexedDBLocalPersistence, browserLocalPersistence, inMemoryPersistence] });
   db = getFirestore(app);
+});
+async function boot() {
+  await ready;
+  await auth.authStateReady();
+  if (!auth.currentUser) await signInAnonymously(auth);
   const snap = await getDocs(collection(db, 'contenido'));
   const m = {}; snap.forEach(x => { m[x.id] = JSON.parse(x.data().j); });
   if (!m.base) throw new Error('sin-contenido');
@@ -813,11 +819,17 @@ async function boot() {
   document.getElementById('boot').remove();
   document.getElementById('fbk').hidden = false;
 }
-function start() {
-  boot().catch(e => {
-    console.error(e);
-    msg('No se pudo cargar el programa. Revise su conexión a internet y vuelva a intentarlo.<br><small style="color:#999">(' + (e.code || e.message || e) + ')</small><br><button type="button" onclick="location.reload()">Reintentar</button>');
-  });
+const wait = ms => new Promise(r => setTimeout(r, ms));
+async function start() {
+  for (let i = 0; i < 3; i++) {
+    try { return await boot(); }
+    catch (e) {
+      console.error(e);
+      if (i < 2 && /network|unavailable|deadline/i.test(String(e.code || e.message))) { msg('Conectando… (intento ' + (i + 2) + ' de 3)'); await wait(1500 * (i + 1)); continue; }
+      msg('No se pudo cargar el programa. Revise su conexión a internet y vuelva a intentarlo.<br><small style="color:#999">(' + (e.code || e.message || e) + ')</small><br><button type="button" onclick="location.reload()">Reintentar</button>');
+      return;
+    }
+  }
 }
 start();
 const dlg = document.getElementById('fbkd'), ta = document.getElementById('fbkt');
