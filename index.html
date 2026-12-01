@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ruta diagnóstica DSM-5-TR</title>
+<meta name="description" content="De los signos y síntomas al diagnóstico, criterio por criterio.">
+<meta name="theme-color" content="#2e6f8e">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ruta DSM">
+<meta name="application-name" content="Ruta DSM">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Ruta diagnóstica DSM-5-TR">
+<meta property="og:description" content="De los signos y síntomas al diagnóstico, criterio por criterio.">
+<meta property="og:url" content="https://joseltn-web.github.io/ruta-diagnostica/">
+<meta property="og:image" content="https://joseltn-web.github.io/ruta-diagnostica/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+<style>
+/* VOICE work: herramienta clínica de estudio, sobria y precisa
+   IDEA un expediente clínico: la hoja del caso se va llenando paso a paso
+   PICTURE la propia ruta: pasos arriba, la ficha activa con su conteo en vivo, el expediente al lado
+   COLOUR blanco, tinta #121212, rojo #e3120b para el paso activo y las alertas, pizarra #2e6f8e para lo que se cumple, paneles #e3ecf0
+   TYPE Source Serif 4 600 para títulos + Inter para el texto
+   LAYOUT laptop: columna de trabajo + expediente fijo a la derecha; teléfono: una columna y barra inferior con anterior/siguiente */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10191e);--ink:light-dark(#121212,#eef2f4);--mut:light-dark(#4a5560,#a9b6bf);--red:light-dark(#e3120b,#ff5a4f);--sl:light-dark(#2e6f8e,#7fb8d4);--pan:light-dark(#e3ecf0,#18252c);--line:light-dark(#c9d3d9,#2d3d46);--card:light-dark(#ffffff,#132027)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;font-weight:600;letter-spacing:-.02em;line-height:1.1;margin:0}
+h1{font-size:clamp(30px,4.2vw,44px);text-wrap:balance}
+h2{font-size:clamp(24px,3vw,32px);margin-bottom:6px;text-wrap:balance}
+h3{font-size:20px;margin:22px 0 8px}
+p{margin:0 0 10px}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+header{border-bottom:1px solid var(--line);padding:22px 0 0}
+.tab{display:inline-block;background:var(--red);color:#fff;font-weight:600;font-size:13px;padding:3px 10px;margin-bottom:12px}
+.sub{color:var(--mut);margin:6px 0 16px;max-width:62ch}
+.autor{margin:10px 0 0;font-size:17px;border-left:4px solid var(--red);padding:2px 0 2px 12px}
+.steps{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.steps button{flex:none;border:0;background:none;padding:12px 14px 13px;border-bottom:3px solid transparent;cursor:pointer;color:var(--mut);font-weight:500;min-height:44px}
+.steps button.on{color:var(--ink);border-color:var(--red)}
+.steps button b{font-weight:600;color:var(--red);margin-right:6px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:32px;padding-top:26px;padding-bottom:110px}
+@media(min-width:960px){.grid{grid-template-columns:minmax(0,1fr) 330px;padding-bottom:48px}aside{position:sticky;top:16px;align-self:start;max-height:calc(100vh - 32px);overflow:auto}}
+.lead{color:var(--mut);max-width:66ch}
+.banner{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;background:var(--pan);padding:10px 14px;margin-bottom:18px;font-size:14px}
+.risk{background:var(--red);color:#fff;padding:12px 16px;margin-bottom:18px;font-weight:500}
+.card{background:var(--card);border:1px solid var(--line);padding:16px 18px;margin-bottom:12px}
+.panel{background:var(--pan);padding:14px 16px;margin:14px 0}
+.lbl{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+input[type=text],input[type=number],textarea,select{width:100%;font-size:16px;padding:10px 12px;border:1px solid var(--line);background:var(--card);border-radius:0}
+textarea{min-height:110px;resize:vertical}
+input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--sl);outline-offset:2px}
+.row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:0 16px}
+.btn{border:1px solid var(--ink);background:var(--ink);color:var(--bg);padding:10px 18px;min-height:44px;cursor:pointer;font-weight:600}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.seg{display:inline-flex;border:1px solid var(--ink)}
+.seg button{border:0;background:transparent;padding:8px 16px;min-height:44px;cursor:pointer;font-weight:500}
+.seg button+button{border-left:1px solid var(--ink)}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.q{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:center}
+.q small,.mut{color:var(--mut);font-size:14px}
+.conseq{border-left:3px solid var(--red);padding:8px 0 4px 14px;margin-top:12px;font-size:15px}
+.conseq b{display:block}
+.chk{display:flex;gap:12px;align-items:flex-start;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.chk input{width:22px;height:22px;flex:none;margin:2px 0 0;accent-color:var(--sl)}
+.chk .to{margin-left:auto;flex:none;font-size:13px;color:var(--sl);font-weight:600;text-align:right;max-width:40%}
+.chk.on{background:color-mix(in srgb,var(--sl) 9%,transparent)}
+.chk .n{font-weight:600;color:var(--mut);margin-right:4px}
+details{border-top:1px solid var(--line)}
+details>summary{cursor:pointer;padding:12px 4px;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:12px;min-height:44px}
+details>summary::after{content:"+";color:var(--mut)}
+details[open]>summary::after{content:"−"}
+.cnt{color:var(--sl);font-weight:600}
+.tabs2{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;border-bottom:1px solid var(--line);margin:8px 0 14px;padding-bottom:12px}
+.tabs2 button{cursor:pointer;min-height:44px;font:inherit}
+.tabs2 button.mk{background:transparent;border:2px solid var(--red);color:var(--red);font-weight:700;padding:10px 18px}
+.tabs2 button.mk.on{background:var(--red);color:#fff}
+.tabs2 button.cs{border:1px solid var(--line);background:var(--pan);color:var(--mut);font-size:14px;padding:5px 12px;text-align:left;font-weight:500}
+.tabs2 button.cs small{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+.tabs2 button.cs.on{border-color:var(--ink);color:var(--ink)}
+.bars{display:grid;gap:6px}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;cursor:pointer;background:none;border:0;padding:4px 0;text-align:left}
+.bar .tr{grid-column:1/-1;height:8px;background:var(--pan)}
+.bar .tr i{display:block;height:100%;background:var(--sl)}
+.bar.top .tr i{background:var(--red)}
+.bar span{font-size:14px}
+.opt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr);gap:6px 18px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:12px 4px;cursor:pointer;min-height:44px}
+.opt b{font-weight:600}
+.opt:hover{background:var(--pan)}
+.fl{display:grid;grid-template-columns:repeat(auto-fill,minmax(15em,1fr));gap:10px}
+.fc{text-align:left;border:1px solid var(--line);background:var(--card);padding:12px 14px;cursor:pointer;min-height:44px}
+.fc.sug{border-color:var(--red);box-shadow:inset 3px 0 0 var(--red)}
+.fc small{display:block;color:var(--mut);margin-top:4px}
+.grp{display:flex;justify-content:space-between;gap:12px;align-items:baseline;margin:16px 0 2px;font-weight:600}
+.req{font-weight:600}
+.status{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:center;padding:14px 16px;margin:16px 0;border:2px solid var(--line)}
+.status .big{font-family:"Source Serif 4",Georgia,serif;font-size:34px;line-height:1;white-space:nowrap}
+.status.ok{border-color:var(--sl)}
+.status.ok .big{color:var(--sl)}
+.status.no{border-color:var(--red)}
+.status.no .big{color:var(--red)}
+.kv{display:grid;grid-template-columns:9em minmax(0,1fr);gap:6px 14px;border-top:1px solid var(--line);padding:10px 0}
+.kv>div:first-child{font-weight:600;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips button{border:1px solid var(--line);background:var(--card);padding:6px 10px;cursor:pointer;font-size:14px;min-height:36px}
+.chips button.on{background:var(--sl);border-color:var(--sl);color:#fff}
+.inx{display:flex}
+.inx input{flex:1}
+.inx .x{flex:none;width:46px;border:1px solid var(--line);border-left:0;background:var(--card);font-size:22px;line-height:1;cursor:pointer}
+.radios label{display:flex;gap:10px;align-items:center;padding:8px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.radios input{width:20px;height:20px;flex:none;accent-color:var(--sl)}
+.radios .cd{margin-left:auto;font-weight:600;text-align:right;flex:none;max-width:48%;overflow-wrap:anywhere}
+.radios label>span:not(.cd){min-width:0;overflow-wrap:anywhere}
+.dx{font-family:"Source Serif 4",Georgia,serif;font-size:clamp(20px,2.6vw,26px);line-height:1.25;padding:16px 18px;background:var(--pan);border-left:4px solid var(--ink);margin:10px 0}
+.dx code{font-family:inherit;color:var(--red)}
+.dx div+div{margin-top:6px}
+.tag{font-style:normal;font-size:12px;font-weight:600;color:var(--sl);border:1px solid var(--sl);padding:0 6px;margin-left:6px;white-space:nowrap}
+.ej{display:block;color:var(--mut);margin-top:3px}
+.crh{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+.btn.sm{min-height:38px;padding:6px 12px;font-size:14px;margin-top:14px}
+.espx dl{margin:0 0 12px}.espx dt{font-weight:600;margin-top:8px}.espx dd{margin:0;color:var(--mut)}
+aside h3{margin-top:0}
+.exp{border:2px solid var(--red);padding:0 16px 16px;background:var(--card,#fff)}
+.exph{background:var(--red);color:#fff;margin:0 -16px 6px;padding:12px 16px}
+.exph + .sec{border-top:0}
+.exph h3{color:#fff;margin:0;font-size:20px}
+.exph p{margin:2px 0 0;font-size:13px;color:#fff;opacity:.95}
+.newc{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:14px 0 6px}
+.newc span{font-size:14px;color:var(--mut)}
+.btn.new{background:var(--red);border-color:var(--red);color:#fff;font-size:17px;padding:12px 22px}
+.btn.new:hover{filter:brightness(.92)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:60;padding:16px}
+.modal .box{background:var(--card);color:var(--ink);border-top:5px solid var(--red);max-width:460px;width:100%;padding:20px 22px;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.modal h3{margin:0 0 8px}
+a.mid{color:inherit;text-decoration:none}
+.expl{color:var(--red);margin-right:4px}
+#exp{scroll-margin-top:12px}
+.exp .sec{border-top:1px solid var(--line);padding:10px 0}
+.exp .sec:first-of-type{border-top:0}
+.exp .t{font-size:13px;color:var(--mut);font-weight:600}
+.flag{color:var(--red);font-weight:600;font-size:14px}
+.botbar{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);display:flex;gap:8px;align-items:center;padding:8px max(4vw,16px) calc(8px + env(safe-area-inset-bottom,0px));z-index:5}
+.botbar .mid{flex:1;font-size:13px;color:var(--mut);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+@media(min-width:960px){.botbar{display:none}}
+.search{position:relative;margin-bottom:10px}
+.foot{color:var(--mut);font-size:13px;border-top:1px solid var(--line);padding-top:14px;margin-top:30px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.scroll{overflow-x:auto}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;background:var(--ink);color:var(--bg);padding:10px 16px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+.toast.show{opacity:1}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+@media(max-width:600px){.q{grid-template-columns:minmax(0,1fr)}.opt{grid-template-columns:minmax(0,1fr)}.kv{grid-template-columns:minmax(0,1fr)}.chk .to{max-width:46%}.status .big{font-size:28px}}
+.chk .lt{font-weight:600;color:var(--red);margin-right:6px}
+.chk.req.on .lt{color:var(--sl)}
+.chk.req{font-weight:400}
+.lets{display:flex;flex-wrap:wrap;gap:6px;margin:-6px 0 14px}
+.lets span{min-width:30px;padding:3px 9px;text-align:center;font-weight:600;font-size:14px;border:2px solid var(--red);color:var(--red)}
+.lets span.ok{border-color:var(--sl);background:var(--sl);color:#fff}
+.pos{border:1px solid var(--line);background:var(--pan);padding:6px 16px 14px;margin:0 0 22px}
+.pos h3{margin-top:12px}
+.posi{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);padding:10px 14px;margin:6px 0;font:inherit;color:var(--ink);cursor:pointer;border-left:5px solid var(--line)}
+.posi.s2{border-left-color:var(--sl)}
+.posi.s1{border-left-color:#c77700}
+.posi i.rv{color:#a35f00}
+details.pos{padding:0 16px;margin:14px 0 6px}
+details.pos summary{cursor:pointer;font-weight:600;padding:12px 0;color:var(--sl)}
+details.pos[open]{padding-bottom:14px}
+.dqsum{font-weight:600;margin:4px 0 10px;padding:8px 12px;background:var(--pan);border-left:5px solid var(--line)}
+.dqsum.ok{border-left-color:var(--sl)}
+.dqsum.rv{border-left-color:#c77700}
+.dq.rv{border-color:#c77700;background:#fff8ec}
+.dqt{display:block;font-size:16px}
+.dqrow{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;margin:6px 0}
+.dqq{margin:0!important;font-size:15px}
+.yn button.ok{background:var(--sl);border-color:var(--sl);color:#fff}
+.dqr{font-weight:600;font-size:15px;margin:6px 0}
+.dqr.ok{color:var(--sl)}
+.dqr.rv{color:#8a4f00}
+.dq .lnk{margin-top:4px}
+.cgr{margin:6px 0 10px}
+.cgt{font-size:13px;font-weight:600;color:var(--mut);margin:0 0 4px}
+.cgw{font-size:14px;margin-top:4px}
+details.sigl{margin:28px 0 8px;border:1px solid var(--line);background:var(--card);padding:0 16px}
+details.sigl summary{cursor:pointer;font-weight:600;padding:12px 0;color:var(--sl)}
+details.sigl dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;margin:4px 0 14px;font-size:15px}
+details.sigl dt{font-weight:700}
+details.sigl dd{margin:0}
+#main h2{background:var(--sl);color:#fff;padding:10px 14px;font-size:24px;margin:0 0 10px}
+#main h3{display:block;background:var(--pan);border-left:6px solid var(--sl);padding:9px 12px;color:#123b4d;font-size:18px;line-height:1.25;margin:24px 0 10px}
+#main h3 .opc{font-weight:400;font-size:15px;color:var(--mut)}
+#main .espbox h3,#main .pos h3,#main .fsec>h3:first-child,#main .fsec .crh h3{margin-top:0}
+.crh{flex-wrap:wrap}
+.crh h3{flex:1 1 100%}
+.fsec{border:1px solid var(--line);background:#fbfdfe;padding:14px 16px 16px;margin:22px 0}
+.espbox{background:#fbfdfe}
+label[for=selcat]{font-size:15px;color:var(--sl);text-transform:uppercase;letter-spacing:.04em}
+#selcat{font-size:19px;font-weight:700;border:2px solid var(--sl);padding:12px;color:#123b4d;background:#f4f8fa}
+.steps{gap:8px!important;padding:6px 0 14px;flex-wrap:wrap}
+.steps button{background:rgba(255,255,255,.12)!important;border:1.5px solid rgba(255,255,255,.55)!important;border-radius:22px;padding:7px 14px 7px 8px!important;min-height:40px;color:#fff!important;font-weight:600!important;display:flex;align-items:center;gap:8px}
+.steps button b{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:#fff;color:var(--sl)!important;font-size:13px;margin:0!important}
+.steps button:hover{background:rgba(255,255,255,.25)!important}
+.steps button.on{background:#fff!important;color:var(--sl)!important;border-color:#fff!important}
+.steps button.on b{background:var(--red);color:#fff!important}
+.stepshint{color:#cfe2ea;font-size:13px;margin:2px 0 6px}
+.dq .yn button.si{background:#c77700;border-color:#c77700;color:#fff}
+.vcx{border-top:1px dashed var(--line);margin-top:8px;padding-top:6px;font-size:14px}
+.vcx ul{margin:6px 0;padding-left:18px}
+.vcx li{margin:3px 0}
+.vcx li.h{list-style:none;margin-left:-18px;font-weight:600;margin-top:8px}
+.posi small{display:block;color:var(--mut);font-size:13px}
+.posi .pd{text-align:right;flex:none}
+.posi i{font-style:normal;font-weight:600;color:var(--sl);font-size:14px}
+.posi i.lo{color:var(--mut)}
+.dq{border:1px solid var(--line);padding:10px 14px;margin:8px 0;background:var(--card)}
+.dq.on{border-color:var(--sl);background:color-mix(in srgb,var(--sl) 7%,transparent)}
+.dqh{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.dq p{margin:6px 0;font-size:15px}
+.dq .k{font-weight:600;color:var(--sl)}
+.lnk{text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px;padding:5px 10px;cursor:pointer;flex:none}
+.dqc{display:flex;gap:8px;align-items:center;margin-top:6px;font-weight:600;font-size:15px;cursor:pointer}
+.dqc input{width:20px;height:20px;flex:none;margin-top:2px}
+.dqc{align-items:flex-start!important}
+.lets span.pend{border:2px dashed var(--mut);color:var(--mut)}
+.lets span.no{border-color:var(--red);background:var(--red);color:#fff}
+.status.pe{border:2px solid var(--mut)}
+.status.pe .big{color:var(--mut)}
+.pen{color:var(--ink);font-weight:600}
+p.small{font-size:14px;margin:-4px 0 12px}
+.chk.rq{cursor:default;align-items:center}
+.chk.rq .rtx{flex:1}
+.chk.rq .lt{color:var(--mut)}
+.chk.rq.on .lt{color:var(--sl)}
+.chk.rq.nok .lt{color:var(--red)}
+.chk.rq.nok{background:color-mix(in srgb,var(--red) 8%,transparent)}
+.espbox{border:1px solid var(--line);padding:4px 18px 14px;margin:22px 0;background:var(--card)}
+.espbox>h3{margin-top:14px}
+.stp{border-top:1px solid var(--line);padding:12px 0 4px}
+.sh{font-weight:600;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sh .mut{font-weight:400;font-size:14px}
+.num{display:inline-flex;width:26px;height:26px;border-radius:50%;background:var(--pan);align-items:center;justify-content:center;font-size:14px;flex:none}
+.sb{margin-left:34px}
+.lab2{font-size:14px;color:var(--mut);margin:10px 0 6px}
+.pls{display:flex;flex-wrap:wrap;gap:6px}
+.pl{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 12px;font:inherit;font-size:15px;cursor:pointer;min-height:38px}
+.pl small{color:var(--mut);font-weight:600;margin-left:4px}
+.pl.on{background:var(--sl);border-color:var(--sl);color:#fff}
+.pl.on small{color:#fff}
+.codeout{background:var(--pan);padding:8px 12px;margin:10px 0 4px;font-size:16px}
+.sig{margin-top:8px;font-size:15px}
+.sig p{margin:4px 0}
+.edt summary{cursor:pointer;color:var(--mut);font-size:14px;margin:4px 0 8px}
+@media (max-width:560px){.sb{margin-left:0}}
+.yn{display:flex;gap:6px;flex:none}
+.yn button{min-width:52px;padding:8px 10px;font:inherit;font-weight:600;font-size:15px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.yn button.si{background:var(--sl);border-color:var(--sl);color:#fff}
+.yn button.no{background:var(--red);border-color:var(--red);color:#fff}
+
+:root{color-scheme:light;--bg:#edf2f5;--ink:#121212;--mut:#4a5560;--red:#e3120b;--sl:#2e6f8e;--pan:#e3ecf0;--line:#d3dde3;--card:#ffffff}
+header{background:#2e6f8e;color:#fff;border-bottom:0;padding:22px 0 0}
+header .wrap{position:relative}
+header h1{color:#fff}
+header .tab{color:#fff !important;border-color:rgba(255,255,255,.7) !important;background:transparent !important}
+header .autor,header .sub{color:#d6e7ef !important}
+header .autor b{color:#fff}
+header .newc span{color:#d6e7ef !important}
+.hicon{position:absolute;right:max(4vw,16px);top:0;width:112px;height:112px;border-radius:22px;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+header .sub{max-width:calc(100% - 150px)}
+.steps button{color:#cfe2ea}
+.steps button.on{color:#fff;border-color:#fff}
+.steps button b{color:#ffd9d6}
+.grid{margin-top:22px}
+main{background:#fff;border:1px solid var(--line);padding:22px 26px;box-shadow:0 1px 3px rgba(20,40,60,.06)}
+aside .card{box-shadow:0 1px 3px rgba(20,40,60,.06)}
+.grp>span:first-child{min-width:0;flex:1}
+.grp .cnt{white-space:nowrap;flex:none}
+@media (max-width:700px){.hicon{width:64px;height:64px;border-radius:14px}header .sub{max-width:100%}main{padding:16px}}
+
+#boot{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:50;padding:24px;text-align:center}
+#boot .bx{background:#fff;border:1px solid var(--line);padding:26px 30px;max-width:440px;box-shadow:0 2px 10px rgba(20,40,60,.08)}
+#boot .bx b{display:block;color:var(--sl);font-size:18px;margin-bottom:8px}
+#boot .bx p{margin:0;color:var(--mut)}
+#boot .bx button{margin-top:14px;font:inherit;padding:8px 16px;border:0;background:var(--sl);color:#fff;cursor:pointer;border-radius:6px}
+#fbk{position:fixed;right:16px;bottom:16px;z-index:40;font:inherit;font-size:14px;padding:9px 14px;border:0;border-radius:20px;background:var(--sl);color:#fff;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.2)}
+#fbkd{position:fixed;inset:0;background:rgba(10,30,45,.45);z-index:60;display:none;align-items:center;justify-content:center;padding:16px}
+#fbkd.on{display:flex}
+#fbkd .bx{background:#fff;max-width:520px;width:100%;padding:20px 22px;border-radius:8px}
+#fbkd h3{margin:0 0 6px;color:var(--sl)}
+#fbkd p{margin:0 0 10px;color:var(--mut);font-size:14px}
+#fbkd textarea{width:100%;min-height:130px;font:inherit;padding:8px;border:1px solid var(--line);box-sizing:border-box}
+#fbkd .act{display:flex;gap:10px;justify-content:flex-end;margin-top:10px}
+#fbkd .act button{font:inherit;padding:8px 14px;border-radius:6px;cursor:pointer;border:1px solid var(--sl);background:#fff;color:var(--sl)}
+#fbkd .act button.pri{background:var(--sl);color:#fff}
+@media(max-width:959px){#fbk{bottom:calc(70px + env(safe-area-inset-bottom,0px));padding:7px 12px;font-size:13px}}
+@media print{#fbk,#boot,#fbkd{display:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <img class="hicon" alt="" src="data:image/png;base64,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"><span class="tab">DSM-5-TR</span>
+    <h1>Ruta diagnóstica</h1>
+    <p class="autor">Elaborado por: <b>José L. Trinidad Núñez</b>, Licenciado en Psicología Clínica</p>
+    <p class="sub">Del caso al diagnóstico: descartes, mapa de síntomas y signos, capítulo, ficha del trastorno, diagnóstico con código y especificadores, y expediente para copiar. Orienta; la confirmación siempre se hace con el DSM-5-TR.</p>
+    <div id="newc"></div>
+    <div class="stepshint">Pasos (toque para ir a cada uno):</div><nav class="steps" id="steps" aria-label="Pasos"></nav>
+  </div>
+</header>
+<div class="wrap grid">
+  <main id="main"></main>
+  <aside id="exp"></aside>
+</div>
+<div class="botbar" id="bot"></div>
+<div id="modal"></div>
+<div class="toast" id="toast" role="status"></div>
+<div id="boot"><div class="bx"><b>Cargando la Ruta diagnóstica…</b><p id="bootmsg">Un momento, por favor.</p></div></div>
+<button id="fbk" type="button" hidden>Enviar comentario</button>
+<div id="fbkd" role="dialog" aria-modal="true"><div class="bx"><h3>Enviar comentario</h3><p>Cuéntenos qué problema encontró, qué le resultó difícil o qué le gustaría que tuviera el programa. El comentario es anónimo.</p><textarea id="fbkt" maxlength="2000"></textarea><div class="act"><button type="button" id="fbkc">Cancelar</button><button type="button" class="pri" id="fbks">Enviar</button></div></div></div>
+<script id="data" type="application/json">{}</script>
+<script>
+window.__rutaStart = function (D) {
+const STEPS = [['caso','Caso'],['desc','Descartes'],['sx','Síntomas'],['cat','Capítulo'],['ficha','Ficha'],['res','Resultado']];
+const KEY = 'rutaDx-jt9';
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const STOP = new Set('de del la las el los y o en por con a trastorno trastornos otro otra no se sin'.split(' '));
+const toks = s => new Set((norm(s).match(/[a-z0-9]+/g)||[]).filter(w => w.length > 2 && !STOP.has(w)));
+const sigla = s => (String(s).match(/\(([A-ZÁÉÍÓÚ][A-Z0-9 ÁÉÍÓÚ]{1,8})\)/)||[])[1];
+const sim = (a, b) => { const na = norm(a).replace(/\s+/g,' ').trim(), nb = norm(b).replace(/\s+/g,' ').trim(); if (na === nb || nb.replace(/\s*\(.*?\)/g,'') === na.replace(/\s*\(.*?\)/g,'')) return 2; const A = toks(a), B = toks(b); if (!A.size || !B.size) return 0; let n = 0; A.forEach(w => { if (B.has(w)) n++; }); const sa = sigla(a), sb = sigla(b); if (sa && sb && sa === sb) return 1.5; return n / Math.max(A.size, B.size) + n / Math.min(A.size, B.size) / 2; };
+const GROUPS = [[/^Trastornos de la comunicaci/i, /lenguaje|habla|fluidez|comunicación social/i], [/^Trastornos motores$/i, /coordinación|estereotipados|Tourette|tics/i], [/^Parasomnias/i, /despertar|pesadillas|REM/i], [/^Paranoide/i, /grupo A/], [/^Antisocial, límite/i, /grupo B/], [/^Evitativa/i, /grupo C/], [/inducido por \[sustancia\]/i, /inducidos por sustancias/i], [/fetichista/i, /fetichismo/i], [/consumo de \[sustancia\]/i, /consumo de sustancias/i], [/^Intoxicación/i, /^Intoxicación/i], [/^Abstinencia/i, /^Abstinencia/i]];
+function opTargets(c, o) {
+  if (c.fichas.length === 1) return [0];
+  const t = o[1];
+  for (const [k, re] of GROUPS) if (k.test(t)) { const r = c.fichas.map((f, j) => re.test(f.nombre) ? j : -1).filter(j => j >= 0); if (r.length) return r; }
+  const parts = t.split(/\s*\/\s*/);
+  const res = new Set(); parts.forEach(pt => { let best = -1, bs = 0; c.fichas.forEach((f, j) => { const v = sim(pt, f.nombre); if (v > bs) { bs = v; best = j; } }); if (bs >= .6) res.add(best); });
+  return [...res];
+}
+const blank = () => ({caso:{nombre:'',edad:'',notas:''}, desc:{}, sx:{}, cat:null, fi:null, fs:{}, dx:[], step:'caso', tab:'amp', q:'', sample:false});
+let S;
+
+function load() { try { const v = localStorage.getItem(KEY); if (v) return Object.assign(blank(), JSON.parse(v), {ask:null, confirmNew:false}); } catch (e) {} return blank(); }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+S = load();
+
+const cat = n => D.cats[n - 1];
+const curF = () => S.cat && S.fi != null ? cat(S.cat).fichas[S.fi] : null;
+const fkey = () => S.cat + '-' + S.fi;
+function newSt() { return {chk:{}, no:{}, dur:false, adem:false, code:null, esp:'', nom:null, conf:{}, rev:{}, vc:{}, inc:{}, auto:{}, off:{}}; }
+function linked(cn, fi, spec) { const f = D.cats[cn - 1].fichas[fi]; const L = new Set();
+  Object.keys(S.sx).forEach(i => { const a = D.amp[i]; if (spec && a && a.gen) return; (a && a.lk || []).forEach(([c, j, n]) => { if (c === cn && j === fi) { const k = f.items.findIndex(it => (it.k === 'c' || it.k === 'r') && it.n === n); if (k >= 0) L.add(k); } }); });
+  return L; }
+function syncLinks(cn, fi, st) { st.auto = st.auto || {}; st.off = st.off || {}; const L = linked(cn, fi);
+  Object.keys(st.auto).forEach(k => { if (!L.has(+k)) { delete st.chk[k]; delete st.auto[k]; } });
+  st.no = st.no || {}; L.forEach(k => { if (!st.off[k] && !st.chk[k] && !st.no[k]) { st.chk[k] = true; st.auto[k] = true; } }); return st; }
+function stFor(cn, fi, create) { const k = cn + '-' + fi; if (!S.fs[k]) { if (!create && !linked(cn, fi).size) return null; S.fs[k] = newSt(); } return syncLinks(cn, fi, S.fs[k]); }
+function fst() { return stFor(S.cat, S.fi, true); }
+const cleanName = n => n.replace(/\s*\((?:ficha|referencia|rasgos)[^)]*\)/i,'').replace(/\s*\([A-ZÁÉÍÓÚ]{2,6}(?:,[^)]*)?\)\s*$/,'').replace(/\s*\(([A-ZÁÉÍÓÚ]{2,6}) ?I{0,2}\)/,'').trim();
+
+const CN = n => (D.cats[n - 1] || {}).corto || String(n);
+const dn = n => nm(String(n).replace(/\s*\(cat\. \d{1,2}\)/g, ''));
+const lc1 = t => t && t.length > 1 && t[1] === t[1].toLowerCase() ? t[0].toLowerCase() + t.slice(1) : t;
+function difL(x) { const cr = x.confr || []; const inc = new Set(cr.map(r => r[0])); const rest = (x.conf || []).filter(c => !inc.has(c));
+  return {det:cr.map(([n, r]) => [dn(n), r ? 'se descarta porque ' + lc1(r).replace(/\.$/, '') + '.' : 'descartado.']), rest:rest.map(dn), rev:(x.rev || []).map(dn)}; }
+function critHTML(T) { return `<div class="vcx"><div class="mut">Se exigen: ${esc(T.min || '')}</div><ul>${T.items.map(it => it.k === 'h' ? `<li class="h">${esc(it.t)}</li>` : it.k === 'c' ? `<li>${it.n}. ${esc(it.t)}</li>` : `<li class="h">${esc(it.t)}</li>`).join('')}</ul></div>`; }
+function nm(t) { return String(t ?? '').replace(/\(cat\. (\d{1,2})\)/g, (m, n) => +n <= 22 ? '(' + CN(+n) + ')' : m).replace(/\bcat\. (\d{1,2})\b/g, (m, n) => +n <= 22 ? CN(+n) : m).replace(/\bcategor[ií]as? (\d{1,2})\b/gi, (m, n) => +n <= 22 ? 'capítulo «' + CN(+n) + '»' : m); }
+function nmNums(t) { return nm(t).replace(/(^|[:(]\s?|,\s|\s[oy]\s|\ben\s)(\d{1,2})(?=[.,)\s]|$)/g, (m, p, n) => +n >= 1 && +n <= 22 ? p + CN(+n) : m); }
+const NEG = [[/^No se atribuyen? a /, 'que se deba a '], [/^No se explican? mejor por /, 'que se explique mejor por '], [/^No ocurren? solo (durante|en) /, 'que ocurra solo $1 '], [/^No se debe a /, 'que se deba a '], [/^No forma parte de /, 'que forme parte de '], [/^No es un duelo/, 'que sea un duelo'], [/^No cumple criterios de /, 'que cumpla criterios de '], [/^Nunca se (?:cumplieron|han cumplido) /, 'que se hayan cumplido '], [/^Nunca ha habido /, 'que haya habido ']];
+function itemHTML(t) {
+  const m = String(t).match(/^([A-K]\d?\.\s)?(.*)$/); const pre = m[1] || '', body = m[2];
+  for (const [re, rep] of NEG) if (re.test(body)) {
+    let r = body.replace(re, rep).replace(/ ni se explican? mejor/g, ' ni que se explique mejor').replace(/ ni se atribuyen?/g, ' ni que se deba').replace(/ ni ocurren? solo/g, ' ni que ocurra solo').replace(/ ni es solo/g, ' ni que sea solo').replace(/ y no ocurre en/g, ' ni que ocurra en').replace(/ ni /g, ' o ');
+    return esc(pre) + '<b>Descartado</b> ' + esc(r);
+  }
+  return esc(t);
+}
+const isMulti = f => /se codifica cada/i.test((f.esp && f.esp['Cambia el código']) || '');
+function chipsOf(words) {
+  const out = [];
+  words.split(/;\s*/).map(w => w.replace(/\.$/, '').trim()).filter(Boolean).forEach(w => {
+    let m;
+    if (/grado 1/i.test(w)) { ['comunicación social', 'conductas repetitivas'].forEach(a => [['1', 'necesita ayuda'], ['2', 'necesita ayuda notable'], ['3', 'necesita ayuda muy notable']].forEach(([g, t]) => out.push(`${a}: grado ${g}, ${t}`))); return; }
+    if ((m = w.match(/^con o sin (.+)$/i))) { out.push('con ' + m[1], 'sin ' + m[1]); return; }
+    if (/^gravedad\b/i.test(w) || /^(leve|moderad)/i.test(w)) { ['leve', 'moderado', 'grave'].forEach(x => out.push(x)); if (/extrem/i.test(w)) out.push('extremo'); return; }
+    if (!/[()]/.test(w) && /( o |, )/.test(w) && w.split(/,\s*| o /).every(x => x.split(' ').length <= 4)) { const ps = w.split(/,\s*| o /).map(x => x.trim()); const fw = ps[0].split(' '); const pre = fw.length > 1 && ps.slice(1).every(x => !x.includes(' ')) ? fw.slice(0, -1).join(' ') + ' ' : ''; ps.forEach((x, i) => out.push(i ? pre + x : x)); return; }
+    out.push(w);
+  });
+  return [...new Set(out)].filter(x => !/^subhabilidades/i.test(x));
+}
+const espParts = e => String(e || '').split(/,\s*/).map(x => x.trim()).filter(Boolean);
+const chOf = a => { const c = [...new Set((a.lk || []).map(l => l[0]))]; if (!c.length && a.cat) c.push(a.cat); return c.sort((x, y) => x - y); };
+function posibles() { const out = [];
+  D.cats.forEach(c => c.fichas.forEach((f, j) => { if (!f.full) return; const L = linked(c.n, j); if (!L.size) return;
+    const st = {chk:{}, no:{}}; L.forEach(k => { st.chk[k] = true; }); const e = evalF(f, st);
+    const gm = e.groups.filter(g => g.min); const symOK = gm.length ? (f.rule && f.rule.any ? gm.some(g => g.cnt >= g.min) : gm.every(g => g.cnt >= g.min)) : false;
+    const tot = e.groups.reduce((s, g) => s + g.cnt, 0); if (gm.length && !tot) return;
+    const det = gm.length ? gm.map(g => (g.t.match(/^([A-K]\d?)\./) || [, ''])[1] + ': ' + g.cnt + ' (mín. ' + g.min + ')').join(' · ') : L.size + ' criterio' + (L.size > 1 ? 's' : '') + ' marcado' + (L.size > 1 ? 's' : '');
+    out.push({c:c.n, j, f, n:L.size, ok:symOK, s:symOK ? 2 : gm.length ? 0 : 1, det, ratio:gm.length ? Math.min(1, ...gm.map(g => g.cnt / g.min)) : 0}); }));
+  return out.sort((a, b) => (b.s - a.s) || (b.ratio - a.ratio) || (b.n - a.n)).slice(0, 8); }
+function ranking() {
+  const r = {}; Object.keys(S.sx).forEach(i => { const a = D.amp[i]; if (!a || a.gen) return; const cs = chOf(a); cs.forEach(c => { r[c] = r[c] || {n:c, v:0, w:0}; r[c].v++; r[c].w += 1 / cs.length; }); });
+  return Object.values(r).sort((a, b) => b.w - a.w || b.v - a.v || a.n - b.n);
+}
+function toHTML(a) { if (a.gen) return esc(a.d); const cs = chOf(a); if (cs.length === 1) return esc(CN(cs[0])) + (a.d ? ' → ' + esc(a.d) : ''); return cs.map(c => esc(CN(c))).join(' · '); }
+const riskOn = () => S.desc[4] === 'si' || Object.keys(S.sx).some(i => D.amp[i] && D.amp[i].risk);
+
+const LET = t => (String(t).match(/^([A-K])\d?\.\s/) || [])[1];
+function evalF(f, st) {
+  const age = parseFloat(S.caso.edad);
+  const groups = []; let g = null, total = 0, reqOK = true; const checkedN = new Set(); const reqMiss = []; const reqs = [];
+  f.items.forEach((it, i) => {
+    if (it.k === 'h') { g = {t:it.t, L:LET(it.t), min:(it.min17 && age >= 17) ? it.min17 : it.min, cnt:0, of:0}; groups.push(g); }
+    else if (it.k === 'r') { g = null; const ok = !!st.chk[i]; const no = !ok && !!(st.no && st.no[i]); reqs.push({L:LET(it.t) || 'requisito ' + (reqs.length + 1), ok, no, i}); if (ok && it.n != null) checkedN.add(it.n); if (!ok) { reqOK = false; reqMiss.push(f.full ? reqs[reqs.length - 1].L : (LET(it.t) || it.t.split(/[(,]/)[0].trim())); } }
+    else { if (g) g.of++; if (st.chk[i]) { total++; checkedN.add(it.n); if (g) g.cnt++; } }
+  });
+  const R = f.rule || {}; const why = [];
+  if (R.manual) return {groups, total, status:'manual', why:['Compare con el mínimo requerido de la ficha.'], letters:[]};
+  const gm = groups.filter(x => x.min != null);
+  let gOK = true;
+  if (gm.length) gOK = R.any ? gm.some(x => x.cnt >= x.min) : gm.every(x => x.cnt >= x.min);
+  if (!gOK) gm.filter(x => x.cnt < x.min).forEach(x => why.push(`${x.t.replace(/\s*\(.*$/,'')}: ${x.cnt} de ${x.min} requeridos`));
+  reqMiss.forEach(t => why.push(f.full ? 'Falta: ' + t : 'Falta el requisito «' + t + '»'));
+  let tOK = true; if (R.total) { tOK = total >= R.total; if (!tOK) why.push(`Marcados ${total}; se requieren ${R.total}`); }
+  let aOK = true; if (R.anyOf) { aOK = R.anyOf.some(n => checkedN.has(n)); if (!aOK) why.push(`Al menos uno debe ser el ${R.anyOf.join(', el ')}`); }
+  let lOK = true; if (R.allOf) { lOK = R.allOf.every(n => checkedN.has(n)); if (!lOK) why.push(`El ${R.allOf.join(', ')} es obligatorio`); }
+  // Criterios por letra (fichas completas): estado 'ok' (cumple), 'no' (no cumple) o 'pend' (sin revisar)
+  const letters = []; const seen = {};
+  const rank = {ok:0, pend:1, no:2};
+  const put = (L, s) => { if (!L) return; if (!(L in seen)) { seen[L] = letters.length; letters.push({L, s}); } else if (rank[s] > rank[letters[seen[L]].s]) letters[seen[L]].s = s; };
+  const answered = reqs.length > 0 && reqs.every(q => q.ok || q.no);
+  const glet = {}; gm.forEach(x => { if (x.L) (glet[x.L] = glet[x.L] || []).push(x.cnt >= x.min); });
+  f.items.forEach((it, i) => {
+    if (it.k === 'r') { const q = reqs.find(x => x.i === i); put(q.L, q.ok ? 'ok' : q.no ? 'no' : 'pend'); return; }
+    const L = LET(it.t); if (!L) return;
+    if (it.k === 'h' && glet[L] && !(L in seen)) { const arr = glet[L]; const met = (R.any ? arr.some(Boolean) : arr.every(Boolean)) && (L === (gm[0] || {}).L ? aOK && lOK : true) && (L === (gm[gm.length - 1] || {}).L ? tOK : true); put(L, met ? 'ok' : answered ? 'no' : 'pend'); } });
+  if (f.full && !letters.length && gm.length) letters.push({L:'A', s:(gOK && tOK && aOK && lOK) ? 'ok' : answered && reqs.length ? 'no' : 'pend'});
+  letters.forEach(x => { x.ok = x.s === 'ok'; });
+  if (f.full) { const st3 = letters.every(x => x.s === 'ok') ? 'ok' : letters.some(x => x.s === 'pend') ? 'pend' : 'no';
+    return {groups, total, status:st3, why, letters}; }
+  return {groups, total, status:(gOK && reqOK && tOK && aOK && lOK) ? 'ok' : 'no', why, letters};
+}
+const allOK = (f, st, e) => e.status === 'ok' && (f.full || ((!f.dur || st.dur) && (!f.adem || st.adem)));
+const pendTxt = e => (e.letters || []).filter(x => x.s === 'pend').map(x => x.L).join(', ');
+const noTxtL = e => (e.letters || []).filter(x => x.s === 'no').map(x => x.L).join(', ');
+const missTxt = e => (e.letters || []).filter(x => x.s === 'no').map(x => x.L).join(', ');
+function codeOf(f, st) {
+  const c = f.code; if (!c || !c.rows.length) return '';
+  if (c.k === 'l') { const i = st.code ?? (c.rows.length === 1 || /^Único/.test(c.rows[0][0]) ? 0 : null); return i == null || typeof i === 'object' || !c.rows[i] ? '' : c.rows[i][1]; }
+  if (st.code && st.code.r != null && st.code.c != null) { const v = c.rows[st.code.r][st.code.c + 1]; return v && v !== '—' ? v.replace(/\s*\(sin gravedad\)/, '') : ''; }
+  return '';
+}
+function codeLbl(f, st) { const c = f.code; if (!c || !c.rows.length || isMulti(f)) return '';
+  if (c.k === 'l') { const i = st.code ?? (c.rows.length === 1 || /^Único/.test(c.rows[0][0]) ? 0 : null); if (i == null || typeof i === 'object') return ''; const lab = c.rows[i][0]; return /^Único|^Otro|no especificad|^Código/i.test(lab) ? '' : lab.toLowerCase(); }
+  if (c.notext || !st.code || typeof st.code !== 'object' || st.code.r == null || st.code.c == null) return '';
+  const col = c.cols[st.code.c].toLowerCase(); const cp = c.cp || ''; const sg = /sin gravedad/.test(c.rows[st.code.r][st.code.c + 1] || ''); return (cp && col.startsWith(cp.trim().split(' ')[0]) ? '' : cp) + col + (sg ? '' : ', ' + c.rows[st.code.r][0].toLowerCase()); }
+function sustName(f, st) { const c = f.code; if (!c || !c.ty || !st.code || typeof st.code !== 'object' || st.code.r == null || st.code.c == null) return '';
+  const raw = c.rows[st.code.r][0]; const s = /^Otra sustancia/i.test(raw) ? 'otra sustancia (o desconocida)' : raw.toLowerCase(); const col = st.code.c;
+  if (c.ty === 'uso') { const n = evalF(f, st).total; const sev = n >= 6 ? 'grave' : n >= 4 ? 'moderado' : 'moderado o grave';
+    return 'Trastorno por consumo de ' + s + ', ' + ['leve', sev, 'leve, en remisión', sev + ', en remisión'][col]; }
+  const cons = col === 0 ? 'leve' : col === 1 ? 'moderado o grave' : '';
+  const what = {intox:'intoxicación por ' + s, abst:'abstinencia de ' + s, psi:'trastorno psicótico inducido por ' + s}[c.ty];
+  return cons ? 'Trastorno por consumo de ' + s + ' ' + cons + ', con ' + what : what.charAt(0).toUpperCase() + what.slice(1); }
+function dxLines(f, st) {
+  const nom = st.nom ?? cleanName(f.nombre);
+  if (isMulti(f)) { const sel = f.code.rows.map((r, i) => (st.codes || {})[i] ? r : null).filter(Boolean);
+    if (sel.length) return sel.map(r => `${r[1]} ${nom}, ${r[0].toLowerCase()}${st.esp ? ', ' + st.esp : ''}`); return [nom + (st.esp ? ', ' + st.esp : '')]; }
+  const sn = st.nom == null ? sustName(f, st) : '';
+  if (sn) { const code = codeOf(f, st); const ep = espParts(st.esp); return [[code, sn].filter(Boolean).join(' ') + (ep.length ? ', ' + ep.join(', ') : '')]; }
+  const code = codeOf(f, st); const lbl = codeLbl(f, st); const lp = new Set(lbl.split(/,\s*/).map(x => x.trim().toLowerCase()));
+  const ep = espParts(st.esp).filter(p => !lp.has(p.toLowerCase()) && p.toLowerCase() !== lbl.toLowerCase());
+  return [[code, nom].filter(Boolean).join(' ') + (lbl ? ', ' + lbl : '') + (ep.length ? ', ' + ep.join(', ') : '')];
+}
+const dxText = (f, st) => dxLines(f, st).join('\n');
+const dxHTML = t => String(t).split('\n').map(l => '<div>' + esc(l).replace(/^([A-Z]\d[\w.]*)/, '<code>$1</code>') + '</div>').join('');
+
+const hasData = () => !!(S.caso.nombre || S.caso.edad || S.caso.notas || Object.keys(S.desc).length || Object.keys(S.sx).length || Object.keys(S.fs).length || S.dx.length);
+function newBtn() { return `<div class="newc"><button class="btn new" data-act="new">${S.confirmNew ? '¿Borrar el caso actual? Pulse otra vez' : '+ Nuevo caso'}</button><span>${S.confirmNew ? 'Se borra todo lo marcado.' : hasData() ? 'Empiece aquí cada caso nuevo.' : 'Empiece aquí: escriba los datos del caso y siga los pasos.'}</span></div>`; }
+function stepsBar() {
+  document.getElementById('newc').innerHTML = newBtn();
+  document.getElementById('steps').innerHTML = STEPS.map(([k, t], i) => `<button data-step="${k}" class="${S.step === k ? 'on' : ''}" ${S.step === k ? 'aria-current="step"' : ''}><b>${i + 1}</b>${t}</button>`).join('');
+}
+function nav() { const i = STEPS.findIndex(s => s[0] === S.step); return `<div class="btns">${i > 0 ? `<button class="btn ghost" data-step="${STEPS[i-1][0]}">← ${STEPS[i-1][1]}</button>` : ''}${i < STEPS.length - 1 ? `<button class="btn" data-step="${STEPS[i+1][0]}">${STEPS[i+1][1]} →</button>` : ''}</div>`; }
+function top() {
+  return (riskOn() ? `<div class="risk">Riesgo de suicidio o violencia señalado: evalúelo de inmediato. La seguridad de la persona tiene prioridad sobre el diagnóstico.</div>` : '');
+}
+
+function vCaso() {
+  return `<h2>Datos del caso</h2><p class="lead">Escriba o pegue aquí el caso: lo que ponga en «Descripción del caso» se copia tal cual en el expediente. La edad se usa para algunos mínimos (por ejemplo, el TDAH pide 5 síntomas desde los 17 años).</p>
+  <div class="row2"><div><label class="lbl" for="nombre">Nombre o iniciales</label><input type="text" id="nombre" data-f="nombre" value="${esc(S.caso.nombre)}"></div>
+  <div><label class="lbl" for="edad">Edad (años)</label><input type="number" id="edad" min="0" max="110" data-f="edad" value="${esc(S.caso.edad)}"></div></div>
+  <label class="lbl" for="notas">Descripción del caso</label><textarea id="notas" data-f="notas">${esc(S.caso.notas)}</textarea>` + nav();
+}
+function vDesc() {
+  return `<h2>Antes de diagnosticar: descartes</h2><p class="lead">Valen para todos los casos. Que se cumpla un descarte no significa que no haya diagnóstico: significa que el diagnóstico cambia.</p>` +
+  D.descartes.map((d, i) => { const v = S.desc[i]; const c = D.cambio[i];
+    return `<div class="card"><div class="q"><div><b>${esc(d[0])}</b><br><small>${esc(d[1])}</small></div>
+    <div class="seg" role="group" aria-label="${esc(d[0])}">${[['si','Sí'],['no','No'],['ns','No sé']].map(([k, t]) => `<button data-desc="${i}" data-v="${k}" class="${v === k ? 'on' : ''}" aria-pressed="${v === k}">${t}</button>`).join('')}</div></div>
+    ${(i === 3 ? v === 'no' : v === 'si') && c ? `<div class="conseq"><b>${esc(nm(c[1]))}</b>${esc(c[2])}${c[3] && c[3] !== '—' ? ` <span class="mut">Dónde: ${esc(nm(c[3]))}</span>` : ''}</div>` : ''}
+    ${i === 0 && v === 'si' ? `<div class="scroll"><table><thead><tr><th>Es inducido si…</th><th>Es independiente si…</th></tr></thead><tbody>${D.inducido.map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('')}</tbody></table></div>` : ''}</div>`; }).join('') + nav();
+}
+function vSx() {
+  const q = norm(S.q || '');
+  const head = `<h2>Signos y síntomas del caso</h2><p class="lead">Marque los signos y síntomas que aparecen en el caso. Cada uno queda marcado también en la ficha del trastorno al que pertenece.</p><p class="lead">Algunos signos y síntomas aparecen en varios trastornos, como el insomnio o el cansancio, y por eso ayudan poco a decidir. Otros son propios de un solo trastorno, como la preocupación excesiva, y ayudan más. Al sugerir el capítulo, el programa da más valor a estos últimos.</p>
+  <div class="tabs2"><button data-tab="amp" class="mk ${S.tab === 'amp' ? 'on' : ''}">Marcar signos y síntomas</button><button data-tab="ent" class="cs ${S.tab === 'ent' ? 'on' : ''}"><small>Consulta</small>Atajo: síntoma principal</button><button data-tab="var" class="cs ${S.tab === 'var' ? 'on' : ''}"><small>Consulta</small>Síntomas en varios capítulos</button></div>`;
+  if (S.tab === 'ent') return head + `<p class="mut"><b>Solo consulta: aquí no se marca nada.</b> Si ya sabe cuál es el síntoma principal del caso, elija la fila y vaya directo al capítulo. Para marcar, vuelva a «Marcar signos y síntomas».</p>` + D.entrada.map(e => `<button class="opt" data-gocat="${e.cat}"><span>${esc(e.t)}</span><b>${esc(e.corto)}</b></button>`).join('') + nav();
+  if (S.tab === 'var') return head + `<p class="mut"><b>Solo consulta: aquí no se marca nada.</b> A qué capítulo ir cuando un síntoma aparece en varios, según lo demás que tenga el caso.</p><div class="scroll"><table class="stack"><thead><tr><th>Síntoma</th><th>A qué capítulo ir según el caso</th></tr></thead><tbody>${D.varias.map(r => `<tr><td><b>${esc(r[0])}</b></td><td>${esc(nmNums(r[1]))}</td></tr>`).join('')}</tbody></table></div>` + nav();
+  const areas = [...new Set(D.amp.map(a => a.a))];
+  return head + `<div class="search"><label class="lbl" for="q">Buscar un síntoma o signo</label><input type="text" id="q" value="${esc(S.q)}" placeholder="Por ejemplo: insomnio, voces, miedo"></div>` +
+    areas.map(ar => { const rows = D.amp.map((a, i) => ({a, i})).filter(x => x.a.a === ar && (!q || norm(x.a.s + ' ' + x.a.p + ' ' + x.a.d).includes(q)));
+      if (!rows.length) return ''; const n = rows.filter(x => S.sx[x.i]).length;
+      return `<details ${q || n ? 'open' : ''}><summary><span>${esc(ar)}</span><span class="cnt">${n ? n + ' marcado' + (n > 1 ? 's' : '') : ''}</span></summary>${rows.map(({a, i}) => `<label class="chk ${S.sx[i] ? 'on' : ''}"><input type="checkbox" data-sx="${i}" ${S.sx[i] ? 'checked' : ''}><span>${esc(a.s)}${a.p ? `<br><small class="mut">${esc(a.p)}</small>` : ''}</span><span class="to">${toHTML(a)}</span></label>`).join('')}</details>`; }).join('') + nav();
+}
+function suggested(c) {
+  const out = new Set(); c.fichas.forEach((f, j) => { if (linked(c.n, j, true).size) out.add(j); });
+  return out;
+}
+function vCat() {
+  const rk = ranking(); if (!S.cat && rk.length) S.cat = rk[0].n;
+  const opts = D.cats.map(c => { const r = rk.find(x => x.n === c.n); return `<option value="${c.n}" ${S.cat === c.n ? 'selected' : ''}>${esc(c.nombre)}${r ? ` · ${r.v} marcado${r.v > 1 ? 's' : ''}` : ''}</option>`; }).join('');
+  const P = Object.keys(S.sx).length ? posibles() : [];
+  let h = `<h2>Capítulo</h2><label class="lbl" for="selcat">Capítulo de la Sección II del DSM-5-TR</label><select id="selcat"><option value="">Elija un capítulo</option>${opts}</select>${P.length ? `<details class="pos"><summary>Ver trastornos posibles según los síntomas marcados (${P.length})</summary><p class="mut">Orientación: ordenados por cuántos síntomas coinciden con sus criterios. La duración, el deterioro y las exclusiones se confirman dentro de la ficha.</p>
+  ${P.map(p => `<button class="posi s${p.s}" data-go="${p.c}-${p.j}"><span><b>${esc(p.f.nombre)}</b><small>${esc(CN(p.c))}</small></span><span class="pd">${p.s === 2 ? '<i>Cumple los síntomas</i>' : p.s === 1 ? '<i class="rv">En revisión</i>' : '<i class="lo">Faltan síntomas</i>'}<small>${esc(p.det)}</small></span></button>`).join('')}</details>` : ''}`;
+  if (!S.cat) return h + `<p class="mut" style="margin-top:12px">Marque síntomas en el paso anterior o elija un capítulo.</p>` + nav();
+  const c = cat(S.cat); const sg = suggested(c);
+  h += `<h3>Cuándo pensar en este capítulo</h3><ul>${c.cuando.map(x => `<li>${esc(nm(x))}</li>`).join('')}</ul>
+  <h3>Pregunta clave <span class="opc">(opcional)</span>: ${esc(c.pregunta)}</h3>${c.ops.map((o, i) => `<button class="opt" data-op="${i}"><span>${esc(o[0])}</span><b>${esc(o[1])}</b></button>`).join('')}
+  <h3>Trastornos de este capítulo</h3><p class="mut">Abra la ficha del trastorno para confirmar sus criterios.${sg.size || (S.hl || []).length ? ' En rojo, las sugeridas por los síntomas marcados o por la pregunta clave.' : ''}</p>
+  <div class="fl">${c.fichas.map((f, j) => { const st = stFor(c.n, j, false); const e = st ? evalF(f, st) : null; const nl = linked(c.n, j).size;
+    return `<button class="fc ${sg.has(j) || (S.hl || []).includes(j) ? 'sug' : ''}" data-fi="${j}" id="fc${j}"><b>${esc(f.nombre)}</b><small>${nl ? `${nl} criterio${nl > 1 ? 's' : ''} marcado${nl > 1 ? 's' : ''} en Síntomas · ` : ''}${e ? (e.status === 'manual' ? 'Revisión manual' : f.full ? (allOK(f, st, e) ? 'Cumple todos los criterios' : e.status === 'pend' ? 'En revisión' : 'No cumple todos los criterios') : e.status === 'ok' ? 'Cumple el mínimo' : 'En revisión') + ' · ' : ''}${esc(f.dur || '')}</small></button>`; }).join('')}</div>
+  ${c.antes ? `<div class="panel"><b>Antes de concluir.</b> ${esc(nm(c.antes))}</div>` : ''}` + nav();
+  return h;
+}
+function meaningOf(f, w) { if (!f.espx) return null; const tw = toks(w); let best = null, sc = 0;
+  f.espx.forEach(([k, v]) => { const tk = toks(k); let n = 0; tw.forEach(x => { if (tk.has(x)) n++; }); if (n > sc) { sc = n; best = [k, v]; } }); return best; }
+function espBox(f, st, e, chips, have, tdah) {
+  const c = f.code || {rows:[]}; const multi = isMulti(f); let n = 0; let s1 = '';
+  const pill = (attr, on, txt, cd) => `<button class="pl ${on ? 'on' : ''}" ${attr} aria-pressed="${on}">${esc(txt)}${cd ? ` <small>${esc(nm(cd))}</small>` : ''}</button>`;
+  if (c.k === 'm' && c.rows.length) { const cr = st.code && typeof st.code === 'object' ? st.code : {};
+    s1 = `<div class="lab2">${esc(c.cl || 'Columna')}</div><div class="pls">${c.cols.map((t, i) => pill(`data-mc="${i}"`, cr.c === i, t)).join('')}</div>
+    <div class="lab2">${esc(c.rl || 'Fila')}</div><div class="pls">${c.rows.map((r, i) => pill(`data-mr="${i}"`, cr.r === i, r[0])).join('')}</div>`; }
+  else if (c.k === 'l' && c.rows.length > 1 && multi) s1 = `<div class="lab2">Marque todas las áreas afectadas: cada una lleva su propio código y su propia línea en el diagnóstico</div><div class="pls">${c.rows.map((r, i) => pill(`data-pm="${i}"`, !!(st.codes || {})[i], r[0], r[1])).join('')}</div>`;
+  else if (c.k === 'l' && c.rows.length > 1) { const sel = st.code ?? (/^Único/.test(c.rows[0][0]) ? 0 : null);
+    s1 = `<div class="lab2">Elija la opción que corresponde al caso</div><div class="pls">${c.rows.map((r, i) => pill(`data-pc="${i}"`, sel === i, r[0], r[1])).join('')}</div>`; }
+  const code = multi ? '' : codeOf(f, st);
+  const m = s1 ? `<div class="stp"><div class="sh"><span class="num">${++n}</span>Lo que cambia el código</div><div class="sb">${s1}
+    ${multi ? '' : `<div class="codeout">${code ? `Código: <b>${esc(nm(code))}</b>` : c.k === 'm' && st.code && typeof st.code === 'object' && st.code.r != null && st.code.c != null ? 'Esta combinación no tiene código: elija otra' : 'Elija para ver el código'}</div>`}
+    ${tdah ? `<p class="cnt">Según lo marcado, la presentación sería ${tdah}.</p>` : ''}${f.codetxt ? `<p class="mut">${f.codetxt.map(x => esc(nm(x))).join(' ')}</p>` : ''}</div></div>` : (f.codetxt ? `<p class="mut">${f.codetxt.map(x => esc(nm(x))).join(' ')}</p>` : '');
+  const selc = chips.filter(w => have.has(w.toLowerCase()));
+  const w2 = chips.length ? `<div class="stp"><div class="sh"><span class="num">${++n}</span>Lo que se escribe en palabras <span class="mut">(no cambia el código; marque los que tenga el caso)</span></div><div class="sb">
+    ${f.cg ? f.cg.map((g, gi) => `<div class="cgr">${g.t ? `<div class="cgt">${esc(g.t)}</div>` : ''}<div class="pls">${g.o.map(w => pill(`data-chip="${esc(w)}" data-cgx="${gi}"`, have.has(w.toLowerCase()), w)).join('')}</div>${g.req && !g.o.some(w => have.has(w.toLowerCase())) ? `<div class="flag cgw">Falta elegir: ${esc(g.t.replace(/\s*\(.*$/, '').toLowerCase())}</div>` : ''}</div>`).join('') : `<div class="pls">${chips.map(w => pill(`data-chip="${esc(w)}"`, have.has(w.toLowerCase()), w)).join('')}</div>`}
+    ${selc.length ? `<div class="sig">${selc.map(w => { const mm = meaningOf(f, w); return mm ? `<p><b>${esc(w)}:</b> ${esc(nm(mm[1]))}</p>` : ''; }).join('')}</div>` : ''}</div></div>` : '';
+  const none = !s1 && !chips.length;
+  return `<div class="espbox"><h3>Especificadores y código</h3>
+  <p class="mut">${none ? 'Este trastorno no tiene especificadores' + (code ? ': tiene un solo código.' : '.') : 'Complete los pasos para escribir el diagnóstico.'}</p>
+  ${m}${w2}
+  <div class="stp"><div class="sh"><span class="num">${++n}</span>Así queda el diagnóstico</div><div class="sb">
+  <div class="dx" id="dxprev">${dxHTML(dxText(f, st))}</div>
+  <details class="edt" ${st.nom != null ? 'open' : ''}><summary>Editar el texto a mano (solo si hace falta)</summary>
+  <div class="row2"><div><label class="lbl" for="nom">Nombre del diagnóstico</label><input type="text" id="nom" value="${esc(st.nom ?? cleanName(f.nombre))}"></div>
+  <div><label class="lbl" for="esp">Especificadores en palabras</label><div class="inx"><input type="text" id="esp" value="${esc(st.esp)}" autocomplete="off"><button class="x" data-act="clearesp" aria-label="Borrar especificadores" title="Borrar">×</button></div></div></div></details></div></div>
+  ${f.espx ? `<details class="espx"><summary><span>Ver qué significa cada especificador</span></summary><dl>${f.espx.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(nm(v))}</dd>`).join('')}</dl></details>` : ''}
+  </div>`; }
+function vFicha() {
+  const f = curF(); if (!f) return `<h2>Ficha del trastorno</h2><p class="mut">Elija primero un capítulo y abra una ficha.</p>` + nav();
+  const st = fst(); const e = evalF(f, st); const c = cat(S.cat);
+  let gi = -1; const body = f.items.map((it, i) => {
+    if (it.k === 'h') { gi++; const g = e.groups[gi]; return `<div class="grp"><span>${esc(it.t)}</span><span class="cnt">${g.of ? `${g.cnt} de ${g.of}${g.min ? ` · mín. ${g.min}` : ''}` : (f.rule && f.rule.total ? `${e.total} marcados · mín. ${f.rule.total}` : '')}</span></div>`; }
+    if (it.k === 'r') { const L = LET(it.t); const tx = L ? it.t.replace(/^[A-K]\d?\.\s/, '') : it.t; const si = !!st.chk[i], no = !si && !!(st.no && st.no[i]);
+      if (!f.full) return `<label class="chk req ${si ? 'on' : ''}"><input type="checkbox" data-ck="${i}" ${si ? 'checked' : ''}><span>${L ? `<span class="lt">${L}.</span>` : ''}${itemHTML(tx)} <small class="mut">(requisito)</small></span></label>`;
+      return `<div class="chk req rq ${si ? 'on' : no ? 'nok' : ''}"><span class="rtx">${L ? `<span class="lt">${L}.</span>` : ''}${itemHTML(tx)}${st.auto && st.auto[i] && si ? ' <em class="tag">marcado en Síntomas</em>' : ''}${S.showEj && it.ej ? `<small class="ej">Cómo se ve: ${esc(it.ej)}</small>` : ''}</span><span class="yn"><button class="${si ? 'si' : ''}" data-rv="${i}" data-v="si" aria-pressed="${si}">Sí</button><button class="${no ? 'no' : ''}" data-rv="${i}" data-v="no" aria-pressed="${no}">No</button></span></div>`; }
+    return `<label class="chk ${st.chk[i] ? 'on' : ''}"><input type="checkbox" data-ck="${i}" ${st.chk[i] ? 'checked' : ''}><span><span class="n">${it.n}.</span>${itemHTML(it.t)}${st.auto && st.auto[i] && st.chk[i] ? ' <em class="tag">marcado en Síntomas</em>' : ''}${S.showEj && it.ej ? `<small class="ej">Cómo se ve: ${esc(it.ej)}</small>` : ''}</span></label>`; }).join('');
+  const hasEj = f.items.some(it => it.ej);
+  const crit = e.status === 'ok'; const all = allOK(f, st, e); const nL = (e.letters || []).length, okL = (e.letters || []).filter(x => x.ok).length;
+  const words = f.esp['Se escriben en palabras'] || f.esp['Se escriben en palabras (sonambulismo)'] || '';
+  const chips = f.cg ? f.cg.flatMap(g => g.o) : words ? chipsOf(words) : []; const have = new Set(espParts(st.esp).map(x => x.toLowerCase()));
+  const tdah = /TDAH/.test(f.nombre) && e.groups.length === 2 ? (() => { const [a, b] = e.groups; const A = a.cnt >= a.min, B = b.cnt >= b.min; return A && B ? 'combinada (F90.2)' : A ? 'predominante con falta de atención (F90.0)' : B ? 'predominante hiperactiva/impulsiva (F90.1)' : ''; })() : '';
+  return `<p class="mut"><button class="btn ghost" data-step="cat" style="min-height:36px;padding:4px 12px">← ${esc(c.corto)}</button></p>
+  <h2>${esc(f.nombre)}</h2>
+  ${f.full ? `<div class="status ${all ? 'ok' : e.status === 'no' ? 'no' : 'pe'}"><span class="big">${all ? '✓' : okL + '/' + nL}</span>
+  <div><b>${all ? 'Cumple todos los criterios diagnósticos' : e.status === 'no' ? 'No cumple todos los criterios: no se puede dar este diagnóstico' : 'En revisión: todavía no hay resultado'}</b><br><span class="mut">Se exigen: ${esc(f.min)}</span>
+  ${e.status === 'pend' ? `<br><span class="pen">${okL ? 'Cumplidos: ' + esc((e.letters || []).filter(x => x.s === 'ok').map(x => x.L).join(', ')) + ' · ' : ''}Faltan por revisar: ${esc(pendTxt(e))}${noTxtL(e) ? ' · No cumple: ' + esc(noTxtL(e)) : ''}</span>` : ''}
+  ${e.status === 'no' ? `<br><span class="flag">No cumple: ${esc(noTxtL(e))}</span>` : ''}
+  ${!all && e.groups.some(g => g.min && g.cnt < g.min && g.of) ? `<br><span class="mut">${e.groups.filter(g => g.min && g.cnt < g.min && g.of).map(g => esc(g.t.replace(/\s*\(.*$/, '').slice(0, 60)) + ': ' + g.cnt + ' de ' + g.min + ' requeridos').join(' · ')}</span>` : ''}</div></div>
+  <div class="lets">${(e.letters || []).map(x => `<span class="${x.s}">${x.L.replace('requisito ', 'Req. ')}</span>`).join('')}</div>
+  ${e.status === 'pend' ? '<p class="mut small">Responda Sí o No en cada criterio (B, C, D…) después de revisarlo en el caso. El resultado aparece cuando todos estén respondidos.</p>' : ''}` :
+  `<div class="status ${all ? 'ok' : e.status === 'manual' ? '' : 'no'}"><span class="big">${e.status === 'manual' ? e.total : all ? '✓' : e.total}</span>
+  <div><b>${e.status === 'manual' ? 'Marcados: compare con el mínimo' : all ? 'Cumple los requisitos de la ficha' : crit ? 'Criterios cumplidos; falta confirmar duración o requisitos' : 'Aún no cumple el mínimo'}</b><br><span class="mut">Mínimo: ${esc(f.min)}</span>${e.why.length && e.status !== 'ok' ? `<br><span class="flag">${e.why.map(esc).join(' · ')}</span>` : ''}</div></div>`}
+  <section class="fsec"><div class="crh"><h3>${f.full ? 'Criterios diagnósticos' : esc(f.lab || 'Criterios')}</h3>${hasEj ? `<button class="btn ghost sm" data-act="ej" aria-pressed="${!!S.showEj}">${S.showEj ? 'Ocultar ejemplos' : '¿Cómo se ve en un caso?'}</button>` : ''}</div>
+  ${Object.values(st.auto || {}).length && Object.keys(st.auto).some(k => st.chk[k]) ? '<p class="mut">Los criterios con la nota «marcado en Síntomas» vienen de los signos y síntomas que marcó en el paso 3. Confírmelos o desmárquelos.</p>' : ''}${body}
+  ${f.full && f.nota ? `<div class="kv"><div>Nota</div><div>${esc(nm(f.nota))}</div></div>` : ''}
+  ${f.dur && !f.full ? `<div class="kv"><div>Duración</div><div>${esc(f.dur)}<label class="chk" style="border:0;padding-left:0"><input type="checkbox" data-dur="1" ${st.dur ? 'checked' : ''}><span>El caso cumple la duración</span></label></div></div>` : ''}
+  ${f.adem && !f.full ? `<div class="kv"><div>Además</div><div>${esc(nm(f.adem))}<label class="chk" style="border:0;padding-left:0"><input type="checkbox" data-adem="1" ${st.adem ? 'checked' : ''}><span>Se cumple</span></label></div></div>` : ''}
+  ${f.edad ? `<div class="kv"><div>Edad típica</div><div>${['Infancia','Adolescencia','Adultez'].map((t, i) => { const v = [f.edad.i, f.edad.a, f.edad.d][i]; return v ? `${t} ${v === '●' ? '(típica)' : '(posible)'}` : ''; }).filter(Boolean).join(' · ')}. <span class="mut">${esc(nm(f.edad.nota))}</span></div></div>` : ''}
+  </section>${espBox(f, st, e, chips, have, tdah)}
+  <section class="fsec"><h3>Diagnóstico diferencial: se confunde con</h3>${f.dq ? `<p class="mut">Conteste cada pregunta con los datos del caso. <b>No</b> = descartado. <b>Sí</b> = hay que revisarlo.</p>` : `<p class="mut">Marque los que consideró y descartó con datos del caso.</p>`}
+  ${f.dq ? (() => { st.rev = st.rev || {}; st.vc = st.vc || {}; const nD = f.conf.filter((x, i) => st.conf[i]).length, nR = f.conf.filter((x, i) => st.rev[i]).length;
+    return `<div class="dqsum ${nR ? 'rv' : nD === f.conf.length ? 'ok' : ''}">${nD} de ${f.conf.length} descartados${nR ? ` · <b>${nR} por revisar</b>` : ''}</div>` + f.conf.map((x, i) => { const q = f.dq[i] || []; const v = st.conf[i] ? 'no' : st.rev[i] ? 'si' : ''; const T = q[2] ? cat(q[2][0]).fichas[q[2][1]] : null;
+    return `<div class="dq ${v === 'no' ? 'on' : v === 'si' ? 'rv' : ''}"><b class="dqt">${esc(nm(q[2] ? x.replace(/\s*\(cat\. \d{1,2}\)/g, '') : x))}</b>
+    <div class="dqrow"><p class="dqq">${esc(q[0] || '')}</p><div class="yn"><button class="${v === 'si' ? 'si' : ''}" data-dqa="${i}:si">Sí</button><button class="${v === 'no' ? 'ok' : ''}" data-dqa="${i}:no">No</button></div></div>
+    ${v === 'no' ? `<div class="dqr ok">✓ Descartado</div><label class="dqc"><input type="checkbox" data-inc="${i}" ${st.inc && st.inc[i] ? 'checked' : ''}><span>Incluir en el informe, con la razón${st.inc && st.inc[i] && q[3] ? `: <span class="mut">${esc(q[3])}</span>` : ''}</span></label>` : v === 'si' ? `<div class="dqr rv">⚠ ${esc(q[1] || 'Revisar.')}</div>` : ''}
+    ${T ? `<button class="lnk" data-vc="${i}">${st.vc[i] ? 'Ocultar criterios ▴' : 'Ver criterios de ' + esc(cleanName(T.nombre)) + ' ▾'}</button>${st.vc[i] ? critHTML(T) : ''}` : ''}</div>`; }).join(''); })() : f.conf.map((x, i) => `<label class="chk ${st.conf[i] ? 'on' : ''}"><input type="checkbox" data-conf="${i}" ${st.conf[i] ? 'checked' : ''}><span>${esc(nm(x))}</span><span class="to">${st.conf[i] ? 'Descartado' : ''}</span></label>`).join('')}
+  </section>${c.antes ? `<div class="panel"><b>Antes de concluir.</b> ${esc(nm(c.antes))}</div>` : ''}
+  <div class="btns"><button class="btn red" data-act="add">${all || !f.full ? 'Añadir al resultado' : e.status === 'pend' ? 'Añadir como pendiente de revisar' : 'Añadir como hipótesis no confirmada'}</button><button class="btn ghost" data-act="clearf">Limpiar ficha</button></div>` + nav();
+}
+const NOTE = 'Este resultado es una impresión diagnóstica basada en los signos y síntomas marcados. Para concluir el diagnóstico, confirme los criterios, los especificadores y el diagnóstico diferencial en el DSM-5-TR, junto con la evaluación clínica completa: entrevista, examen mental, historia e informantes.';
+function summaryParts() {
+  const L = []; const B = (t) => ({b:t}); const line = (...p) => L.push(p);
+  line(B('RUTA DIAGNÓSTICA DSM-5-TR')); if (S.caso.nombre) line('Caso: ' + S.caso.nombre + (S.caso.edad ? ', ' + S.caso.edad + ' años' : ''));
+  if (S.caso.notas) { line(''); line(S.caso.notas); }
+  if (S.dx.length) { line(''); S.dx.forEach((x, i) => { String(x.texto).split('\n').forEach((t, j) => line(dxLabel(x) + ': ', B(t))); if (!x.ok) line('  (' + noTxt(x) + ')'); { const q = difL(x); if (q.det.length) { line('  Diagnóstico diferencial:'); q.det.forEach(([n, r]) => line('  - ' + n + ': ' + r)); } if (q.rest.length) line('  ' + (q.det.length ? 'Otros diagnósticos diferenciales descartados: ' : 'Diagnóstico diferencial descartado: ') + q.rest.join('; ')); if (q.rev.length) line('  Diagnóstico diferencial por revisar: ' + q.rev.join('; ')); } }); }
+  line(''); line(B('Descartes')); D.descartes.forEach((d, i) => line('- ' + d[0] + ' ' + ({si:'Sí',no:'No',ns:'No sé'}[S.desc[i]] || 'Sin responder')));
+  const sx = Object.keys(S.sx).map(i => D.amp[i]).filter(Boolean); if (sx.length) { line(''); line(B('Signos y síntomas marcados')); sx.forEach(a => { const cs = a.gen ? [] : chOf(a); line('- ' + a.s + (cs.length ? ' → ' + cs.map(CN).join(', ') : '')); }); }
+  if (riskOn()) { line(''); line(B('ATENCIÓN: riesgo de suicidio o violencia señalado; evaluar y registrar.')); }
+  line(''); line(B('IMPORTANTE:'), ' ' + NOTE);
+  return L;
+}
+function expData() {
+  const sx = Object.keys(S.sx).map(i => D.amp[i]).filter(Boolean);
+  const dx = S.dx.map(x => String(x.texto).split('\n').map((t, j) => { const m = t.match(/^((?:[A-Z]\d[\w.]*)(?:\s*(?:,|y)\s*[A-Z]\d[\w.]*)*)\s+(.*)$/); return {tipo:j ? '' : dxLabel(x), code:m ? m[1] : '—', name:m ? m[2] : t, crit:j ? '' : (x.ok ? (x.full ? 'Cumple todos los criterios' : 'Cumple los requisitos de la ficha') : x.pend ? 'Pendiente de revisar' + (x.falta ? ' (faltan: ' + x.falta + ')' : '') : 'No cumple' + (x.falta ? ' (' + x.falta + ')' : '')), conf:j ? [] : x.conf, confr:j ? [] : (x.confr || []), rev:j ? [] : (x.rev || [])}; })).flat();
+  const paras = String(S.caso.notas || '').split(/\n+/).map(p => p.trim()).filter(Boolean);
+  return {sx, dx, paras, fecha:new Date().toLocaleDateString('es-DO', {day:'2-digit', month:'2-digit', year:'numeric'})};
+}
+function summaryPlain() { const E = expData(); const L = [];
+  L.push('FORMULACIÓN DIAGNÓSTICA', 'Según el DSM-5-TR', '');
+  L.push('Caso: ' + (S.caso.nombre || '—') + (S.caso.edad ? '    Edad: ' + S.caso.edad + ' años' : '') + '    Fecha: ' + E.fecha, '');
+  if (E.paras.length) { L.push('1. DESCRIPCIÓN DEL CASO', ''); E.paras.forEach(p => L.push(p, '')); }
+  L.push('2. IMPRESIÓN DIAGNÓSTICA', '');
+  if (E.dx.length) E.dx.forEach(d => { L.push((d.tipo ? d.tipo + ': ' : '   ') + d.code + ' ' + d.name + (d.crit ? '  [' + d.crit + ']' : '')); const q = difL(d); if (q.det.length) { L.push('   Diagnóstico diferencial:'); q.det.forEach(([n, r]) => L.push('   - ' + n + ': ' + r)); } if (q.rest.length) L.push('   ' + (q.det.length ? 'Otros diagnósticos diferenciales descartados: ' : 'Diagnóstico diferencial descartado: ') + q.rest.join('; ')); if (q.rev.length) L.push('   Diagnóstico diferencial por revisar: ' + q.rev.join('; ')); });
+  else L.push('Sin diagnósticos añadidos.');
+  L.push('', '3. DESCARTES INICIALES', ''); D.descartes.forEach((d, i) => L.push('- ' + d[0] + ' ' + ({si:'Sí', no:'No', ns:'No sé'}[S.desc[i]] || 'Sin responder')));
+  if (E.sx.length) { L.push('', '4. SIGNOS Y SÍNTOMAS OBSERVADOS', ''); E.sx.forEach(a => { const cs = a.gen ? [] : chOf(a); L.push('- ' + a.a + ': ' + a.s + (cs.length ? ' (' + cs.map(CN).join(', ') + ')' : '')); }); }
+  if (riskOn()) L.push('', 'ATENCIÓN: riesgo de suicidio o violencia señalado; evaluar y registrar.');
+  L.push('', 'Nota: ' + NOTE); return L.join('\n'); }
+function summaryHTML() { const E = expData();
+  const F = "font-family:'Times New Roman',Times,serif;font-size:12pt;line-height:1.15;";
+  const P = (t, st) => `<p style="${F}margin:0 0 8pt;${st || ''}">${t}</p>`;
+  const H = t => `<p style="${F}font-weight:bold;margin:14pt 0 6pt">${t}</p>`;
+  const TD = 'border:1px solid #000;padding:4pt 6pt;vertical-align:top;' + F;
+  const TH = TD + 'font-weight:bold;background:#D9D9D9;text-align:left;';
+  const table = (cols, rows) => `<table style="border-collapse:collapse;width:100%;margin:0 0 8pt" cellpadding="0" cellspacing="0"><tr>${cols.map(c => `<th style="${TH}">${esc(c)}</th>`).join('')}</tr>${rows.map(r => `<tr>${r.map(c => `<td style="${TD}">${c}</td>`).join('')}</tr>`).join('')}</table>`;
+  let h = `<div style="${F}">`;
+  h += P('<b>FORMULACIÓN DIAGNÓSTICA</b>', 'text-align:center;margin:0 0 2pt') + P('Según el DSM-5-TR', 'text-align:center;margin:0 0 12pt');
+  h += P(`<b>Caso:</b> ${esc(S.caso.nombre || '—')}${S.caso.edad ? ` &nbsp;&nbsp; <b>Edad:</b> ${esc(S.caso.edad)} años` : ''} &nbsp;&nbsp; <b>Fecha:</b> ${E.fecha}`);
+  if (E.paras.length) { h += H('1. Descripción del caso'); E.paras.forEach(p => { h += P(esc(p), 'text-align:justify'); }); }
+  h += H('2. Impresión diagnóstica');
+  if (E.dx.length) { h += table(['Tipo', 'Código', 'Diagnóstico', 'Criterios DSM-5-TR'], E.dx.map(d => [`<b>${esc(d.tipo)}</b>`, `<b>${esc(d.code)}</b>`, `<b>${esc(d.name)}</b>`, esc(d.crit)]));
+    E.dx.filter(d => d.conf.length || d.rev.length).forEach(d => { const q = difL(d); const nmx = esc(d.name.split(',')[0]); if (q.det.length) { h += P(`<b>Diagnóstico diferencial (${nmx}):</b>`); q.det.forEach(([n, r]) => { h += P(`<b>${esc(n)}:</b> ${esc(r)}`); }); } if (q.rest.length) h += P(`<b>${q.det.length ? 'Otros diagnósticos diferenciales descartados' : 'Diagnóstico diferencial descartado'} (${nmx}):</b> ${q.rest.map(esc).join('; ')}.`); if (q.rev.length) h += P(`<b>Diagnóstico diferencial por revisar (${nmx}):</b> ${q.rev.map(esc).join('; ')}.`); }); }
+  else h += P('Sin diagnósticos añadidos.');
+  h += H('3. Descartes iniciales') + table(['Pregunta', 'Respuesta'], D.descartes.map((d, i) => [esc(d[0]), `<b>${{si:'Sí', no:'No', ns:'No sé'}[S.desc[i]] || 'Sin responder'}</b>`]));
+  if (E.sx.length) { h += H('4. Signos y síntomas observados') + table(['Área', 'Signo o síntoma', 'Capítulo relacionado'], E.sx.map(a => { const cs = a.gen ? [] : chOf(a); return [esc(a.a), esc(a.s), esc(cs.map(CN).join(', ') || '—')]; })); }
+  if (riskOn()) h += `<table style="border-collapse:collapse;width:100%;margin:10pt 0" cellpadding="0" cellspacing="0"><tr><td style="${TD}border:2px solid #000"><b>ATENCIÓN:</b> riesgo de suicidio o violencia señalado; evaluar y registrar.</td></tr></table>`;
+  h += P(`<i><b>Nota:</b> ${esc(NOTE)}</i>`, 'margin-top:12pt;text-align:justify');
+  return h + '</div>'; }
+function vRes() {
+  const rk = ranking();
+  return `<h2>Resultado</h2><p class="lead">Expediente del caso para copiar en su informe o estudio de caso. Confirme todo en el DSM-5-TR antes de concluir.</p>
+  ${S.dx.length ? S.dx.map((x, i) => `<div class="card"><span class="mut">${dxLabel(x)}</span><div class="dx">${dxHTML(x.texto)}</div>
+    <p>${x.ok ? `<span class="cnt">${x.full ? 'Cumple todos los criterios diagnósticos del DSM-5-TR.' : 'Cumple los requisitos marcados en la ficha.'}</span>` : `<span class="flag">${esc(noTxt(x))}</span>`}</p>
+    ${(() => { const q = difL(x); return (q.det.length ? `<p><b>Diferencial (en el informe):</b></p><ul class="dfl">${q.det.map(([n, r]) => `<li><b>${esc(n)}:</b> ${esc(r)}</li>`).join('')}</ul>` : '') + (q.rest.length ? `<p><b>${q.det.length ? 'Otros descartados' : 'Diferencial descartado'}:</b> ${q.rest.map(esc).join(' · ')}</p>` : '') + (q.rev.length ? `<p><b>Diferencial por revisar:</b> ${q.rev.map(esc).join(' · ')}</p>` : ''); })()}
+    <button class="btn ghost" data-rm="${i}">Quitar</button></div>`).join('') : `<div class="panel"><b>Todavía no hay diagnósticos.</b> El diagnóstico pasa aquí solo cuando, en la ficha del trastorno, pulsa el botón rojo «Añadir al resultado» (al final de la ficha). Puede añadir más de uno si hay comorbilidad.<div class="btns">${curF() ? `<button class="btn red" data-step="ficha">Volver a la ficha: ${esc(cleanName(curF().nombre))}</button>` : `<button class="btn red" data-step="cat">Ir a Capítulo</button>`}</div></div>`}
+  <h3>Descartes</h3><ul>${D.descartes.map((d, i) => `<li>${esc(d[0])} <b>${{si:'Sí',no:'No',ns:'No sé'}[S.desc[i]] || 'Sin responder'}</b></li>`).join('')}</ul>
+  <h3>Capítulos según los síntomas</h3>${rk.length ? rk.map(r => `<p>${esc(cat(r.n).nombre)}: <b>${r.v}</b></p>`).join('') : '<p class="mut">Sin síntomas marcados.</p>'}
+  <div class="btns"><button class="btn" data-act="copy">Copiar expediente</button>${S.dx.length ? '<button class="btn ghost" data-act="comor">+ Agregar comorbilidad</button>' : ''}<button class="btn new" data-act="new">${S.confirmNew ? '¿Borrar el caso actual? Pulse otra vez' : '+ Nuevo caso'}</button></div>
+  <div class="panel"><b>IMPORTANTE:</b> ${NOTE}</div>
+  <p class="foot">Los criterios están resumidos con palabras propias; los códigos son los de la CIE-10-MC que usa el DSM-5-TR. Un diagnóstico requiere una evaluación completa: entrevista, examen mental, historia, pruebas e informantes.</p>`;
+}
+function vExp() {
+  const rk = ranking(); const mx = rk.length ? rk[0].w : 1; const f = curF(); const flags = [];
+  D.descartes.forEach((d, i) => { if ((i === 3 ? S.desc[i] === 'no' : S.desc[i] === 'si')) flags.push(D.cambio[i] ? D.cambio[i][0].replace(/^\d+\.\s*/, '') : d[0]); });
+  return `<div class="exp"><div class="exph"><h3>Expediente del caso</h3><p>Se va llenando con lo que usted escribe y marca en cada paso.</p></div>
+  <div class="sec"><div class="t">Caso</div>${esc(S.caso.nombre || 'Sin nombre')}${S.caso.edad ? `, ${esc(S.caso.edad)} años` : ''}</div>
+  ${flags.length || riskOn() ? `<div class="sec"><div class="t">Atención</div>${riskOn() ? '<div class="flag">Riesgo: evaluar de inmediato</div>' : ''}${flags.map(x => `<div class="flag">${esc(x)}</div>`).join('')}</div>` : ''}
+  <div class="sec"><div class="t">Capítulos probables</div>${rk.length ? `<div class="bars">${rk.slice(0, 5).map((r, i) => `<button class="bar ${i === 0 ? 'top' : ''}" data-gocat="${r.n}"><span>${esc(cat(r.n).corto)}</span><span class="cnt">${r.v}</span><span class="tr"><i style="width:${Math.round(r.w / mx * 100)}%"></i></span></button>`).join('')}</div>` : '<span class="mut">Marque síntomas en el paso 3.</span>'}</div>
+  ${f ? (() => { const st = fst(); const e = evalF(f, st); return `<div class="sec"><div class="t">Ficha abierta</div><b>${esc(f.nombre)}</b><br><span class="${allOK(f, st, e) ? 'cnt' : 'mut'}">${f.full ? (allOK(f, st, e) ? 'Cumple todos los criterios' : e.status === 'pend' ? 'En revisión · faltan: ' + pendTxt(e) : 'No cumple: ' + noTxtL(e)) : e.status === 'ok' ? 'Cumple el mínimo de criterios' : e.status === 'manual' ? 'Revisión manual' : 'Aún no cumple el mínimo'}${f.full ? '' : ' · ' + e.total + ' marcados'}</span></div>`; })() : ''}
+  <div class="sec"><div class="t">Diagnósticos</div>${S.dx.length ? S.dx.map(x => `<div>${esc(x.texto)}${x.ok ? '' : ` <span class="flag">(${x.pend ? 'pendiente de revisar' : 'hipótesis no confirmada'})</span>`}</div>`).join('') : '<span class="mut">Ninguno todavía</span>'}</div></div>`;
+}
+function botbar() {
+  const i = STEPS.findIndex(s => s[0] === S.step); const rk = ranking();
+  return `${i > 0 ? `<button class="btn ghost" data-step="${STEPS[i-1][0]}" aria-label="Anterior">←</button>` : ''}<a class="mid" href="#exp"><b class="expl">Expediente ↓</b> ${riskOn() ? '<b class="flag">Riesgo</b> · ' : ''}${rk.length ? `Probable: ${esc(cat(rk[0].n).corto)} (${rk[0].v})` : 'Sin síntomas marcados'}${S.dx.length ? ' · ' + S.dx.length + ' dx' : ''}</a>${i < STEPS.length - 1 ? `<button class="btn" data-step="${STEPS[i+1][0]}">${STEPS[i+1][1]} →</button>` : ''}`;
+}
+const VIEWS = {caso:vCaso, desc:vDesc, sx:vSx, cat:vCat, ficha:vFicha, res:vRes};
+function siglasHTML() { return D.siglas ? `<details class="sigl"><summary>Siglas que usa el programa</summary><dl>${D.siglas.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl></details>` : ''; }
+function render(keepScroll) {
+  stepsBar();
+  const m = document.getElementById('main'); const y = window.scrollY;
+  m.innerHTML = top() + VIEWS[S.step]() + siglasHTML();
+  document.getElementById('exp').innerHTML = vExp();
+  document.getElementById('bot').innerHTML = botbar();
+  document.getElementById('modal').innerHTML = vAsk(); if (S.ask) document.querySelector('[data-ask=add]')?.focus();
+  if (keepScroll) window.scrollTo(0, y); save();
+}
+function refreshSide() { document.getElementById('exp').innerHTML = vExp(); document.getElementById('bot').innerHTML = botbar(); save(); }
+function toast(t) { const el = document.getElementById('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove('show'), 1800); }
+function go(step) { S.step = step; S.confirmNew = false; S.ask = null; render(); window.scrollTo(0, 0); }
+function addDx() { const f = curF(); const st = fst(); const e = evalF(f, st); const ok = allOK(f, st, e);
+  S.dx.push({texto:dxText(f, st), ok, pend:!!f.full && e.status === 'pend', full:!!f.full, falta:f.full ? (e.status === 'pend' ? pendTxt(e) : noTxtL(e)) : '', conf:f.conf.filter((x, i) => st.conf[i]), confr:f.conf.map((x, i) => st.conf[i] && st.inc && st.inc[i] ? [x, (f.dq && f.dq[i] && f.dq[i][3]) || ''] : null).filter(Boolean), rev:f.conf.filter((x, i) => st.rev && st.rev[i]), key:fkey()});
+  const nOk = S.dx.filter(x => x.ok).length; toast(!ok ? (S.dx[S.dx.length - 1].pend ? 'Añadido como pendiente de revisar' : 'Añadido como hipótesis no confirmada') : nOk > 1 ? 'Añadido como comorbilidad' : 'Añadido como diagnóstico principal'); }
+function dxLabel(x) { if (!x.ok) return x.pend ? 'Pendiente de revisar' : 'Hipótesis no confirmada'; const okList = S.dx.filter(y => y.ok); return okList.indexOf(x) > 0 ? 'Comorbilidad' : 'Diagnóstico principal'; }
+const noTxt = x => x.pend ? 'Faltan por revisar los criterios ' + x.falta + ' del DSM-5-TR: todavía no hay resultado.' : x.full ? 'No cumple todos los criterios del DSM-5-TR' + (x.falta ? ' (no cumple: ' + x.falta + ')' : '') + ': no se puede dar este diagnóstico.' : 'No cumple todos los requisitos marcados en la ficha.';
+function pendingAdd() { const f = curF(); if (!f) return false; const st = S.fs[fkey()]; if (!st || !Object.values(st.chk || {}).some(Boolean)) return false;
+  return !S.dx.some(x => x.key === fkey()) && !(S.skipAsk || {})[fkey()]; }
+function tryGo(step) { if (S.step === 'ficha' && step !== 'ficha' && pendingAdd()) { S.ask = {to:step}; return render(true); } return go(step); }
+function vAsk() { if (!S.ask) return ''; const f = curF();
+  return `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="askt"><div class="box"><h3 id="askt">¿Añadir este diagnóstico al resultado?</h3><p>Marcó criterios en la ficha <b>${esc(f.nombre)}</b>, pero no la ha añadido. Si no la añade, no aparecerá en el Resultado ni en el Expediente.</p>
+  <div class="btns"><button class="btn red" data-ask="add">Sí, añadir</button><button class="btn ghost" data-ask="skip">No, seguir sin añadir</button><button class="btn ghost" data-ask="stay">Volver a la ficha</button></div></div></div>`; }
+
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && S.ask) { S.ask = null; render(true); } });
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('button'); if (!b) return;
+  const d = b.dataset;
+  if (d.step) return tryGo(d.step);
+  if (d.desc) { S.desc[d.desc] = d.v; return render(true); }
+  if (d.tab) { S.tab = d.tab; return render(true); }
+  if (d.gocat) { if (S.step === 'ficha' && pendingAdd()) return tryGo('cat'); S.cat = +d.gocat; S.fi = null; S.hl = []; return go('cat'); }
+  if (d.fi) { S.fi = +d.fi; return go('ficha'); }
+  if (d.op) { const c = cat(S.cat); const o = c.ops[+d.op];
+    if (/antisocial/i.test(o[1]) && S.cat !== 18) { S.cat = 18; S.fi = cat(18).fichas.findIndex(f => /Antisocial/.test(f.nombre)); return go('ficha'); }
+    const tg = opTargets(c, o); S.hl = tg;
+    if (tg.length === 1) { S.fi = tg[0]; S.hl = []; return go('ficha'); }
+    render(true); toast(tg.length ? 'Elija una de las fichas marcadas' : 'Elija la ficha abajo'); document.querySelector('.fl')?.scrollIntoView({behavior:'smooth'}); return; }
+  if (d.chip) { const st = fst(); const f = curF(); let parts = espParts(st.esp); const k = parts.findIndex(x => x.toLowerCase() === d.chip.toLowerCase());
+    if (k >= 0) parts.splice(k, 1); else { if (f.cg && d.cgx != null && f.cg[+d.cgx] && f.cg[+d.cgx].x) { const grp = f.cg[+d.cgx].o.map(x => x.toLowerCase()); parts = parts.filter(x => !grp.includes(x.toLowerCase())); } parts.push(d.chip); }
+    if (f.cg) { const ord = f.cg.flatMap(g => g.o).map(x => x.toLowerCase()); const ix = x => { const i = ord.indexOf(x.toLowerCase()); return i < 0 ? 999 : i; }; parts.sort((a, b) => ix(a) - ix(b)); }
+    st.esp = parts.join(', '); return render(true); }
+  if (d.act === 'clearesp') { fst().esp = ''; render(true); document.getElementById('esp')?.focus(); return; }
+  if (d.rm) { S.dx.splice(+d.rm, 1); return render(true); }
+  if (d.rv != null && d.rv !== '') { const st = fst(); st.no = st.no || {}; const k = d.rv;
+    if (d.v === 'si') { if (st.chk[k]) { delete st.chk[k]; if (st.auto[k]) { delete st.auto[k]; st.off[k] = true; } } else { st.chk[k] = true; delete st.no[k]; delete st.off[k]; } }
+    else { if (st.no[k]) delete st.no[k]; else { st.no[k] = true; if (st.chk[k]) { delete st.chk[k]; if (st.auto[k]) delete st.auto[k]; st.off[k] = true; } } }
+    return render(true); }
+  if (d.pc != null) { const st = fst(); st.code = st.code === +d.pc ? null : +d.pc; return render(true); }
+  if (d.pm != null) { const st = fst(); st.codes = Object.assign({}, st.codes); if (st.codes[d.pm]) delete st.codes[d.pm]; else st.codes[d.pm] = true; return render(true); }
+  if (d.mr != null || d.mc != null) { const st = fst(); st.code = Object.assign({}, st.code && typeof st.code === 'object' ? st.code : {}); const key = d.mr != null ? 'r' : 'c'; const v = +(d.mr != null ? d.mr : d.mc); st.code[key] = st.code[key] === v ? null : v; return render(true); }
+  if (d.act === 'comor') { const used = new Set(S.dx.map(x => +String(x.key).split('-')[0])); const nx = ranking().find(r => !used.has(r.n)); S.cat = nx ? nx.n : null; S.fi = null; S.hl = []; S.confirmNew = false; go('cat'); toast(nx ? 'Siguiente capítulo probable. Puede elegir otro en el selector' : 'Elija el capítulo del otro trastorno'); return; }
+  if (d.dqa) { const st = fst(); st.rev = st.rev || {}; const [i, v] = d.dqa.split(':'); const cur = st.conf[i] ? 'no' : st.rev[i] ? 'si' : ''; delete st.conf[i]; delete st.rev[i]; if (cur !== v) { if (v === 'no') st.conf[i] = true; else st.rev[i] = true; } return render(true); }
+  if (d.vc != null && d.vc !== '') { const st = fst(); st.vc = st.vc || {}; st.vc[d.vc] = !st.vc[d.vc]; return render(true); }
+  if (d.go) { const [c, j] = d.go.split('-').map(Number); S.cat = c; S.fi = j; S.hl = []; return go('ficha'); }
+  if (d.act === 'add') { addDx(); return render(true); }
+  if (d.ask) { const to = (S.ask || {}).to; S.ask = null;
+    if (d.ask === 'add') { addDx(); return go(to); }
+    if (d.ask === 'skip') { S.skipAsk = S.skipAsk || {}; S.skipAsk[fkey()] = true; return go(to); }
+    return render(true); }
+  if (d.act === 'clearf') { const st = newSt(); linked(S.cat, S.fi).forEach(k => { st.off[k] = true; }); S.fs[fkey()] = st; return render(true); }
+  if (d.act === 'ej') { S.showEj = !S.showEj; return render(true); }
+  if (d.act === 'copy') { const plain = summaryPlain(), html = summaryHTML(); const ok = () => toast('Expediente copiado: péguelo en Word'); const fallback = () => { try { navigator.clipboard.writeText(plain).then(ok, () => toast('No se pudo copiar')); } catch (e) { toast('No se pudo copiar'); } };
+    try { if (window.ClipboardItem && navigator.clipboard.write) { navigator.clipboard.write([new ClipboardItem({'text/plain': new Blob([plain], {type:'text/plain'}), 'text/html': new Blob([html], {type:'text/html'})})]).then(ok, fallback); } else fallback(); } catch (e) { fallback(); } return; }
+  if (d.act === 'new') { if (hasData() && !S.confirmNew) { S.confirmNew = true; return render(true); } S = blank(); toast('Caso nuevo: empiece por los datos del caso'); go('caso'); document.getElementById('nombre')?.focus(); return; }
+});
+document.addEventListener('change', ev => {
+  const t = ev.target; const d = t.dataset;
+  if (d.sx) { if (t.checked) S.sx[d.sx] = true; else delete S.sx[d.sx]; t.closest('.chk').classList.toggle('on', t.checked);
+    const det = t.closest('details'); if (det) { const n = det.querySelectorAll('input:checked').length; det.querySelector('.cnt').textContent = n ? n + ' marcado' + (n > 1 ? 's' : '') : ''; } S.sample = false; return refreshSide(); }
+  if (d.ck != null && d.ck !== '') { const st = fst(); if (t.checked) { st.chk[d.ck] = true; delete st.off[d.ck]; } else { delete st.chk[d.ck]; if (st.auto[d.ck]) { delete st.auto[d.ck]; st.off[d.ck] = true; } } return render(true); }
+  if (d.dur) { fst().dur = t.checked; return render(true); }
+  if (d.adem) { fst().adem = t.checked; return render(true); }
+  if (d.inc != null && d.inc !== '') { const st = fst(); st.inc = st.inc || {}; if (t.checked) st.inc[d.inc] = true; else delete st.inc[d.inc]; return render(true); }
+  if (d.conf) { const st = fst(); if (t.checked) st.conf[d.conf] = true; else delete st.conf[d.conf]; return render(true); }
+  if (d.codem) { const st = fst(); st.codes = Object.assign({}, st.codes); if (t.checked) st.codes[d.codem] = true; else delete st.codes[d.codem]; return render(true); }
+  if (d.code) { const f = curF(); const st = fst(); const prev = st.code != null && f.code.rows[st.code] ? f.code.rows[st.code][0].toLowerCase() : null; st.code = +d.code; const lab = f.code.rows[st.code][0];
+    if (!/^Único|^Otro|no especificado/i.test(lab) && (!st.esp || st.esp === prev)) st.esp = lab.toLowerCase(); return render(true); }
+  if (t.id === 'cr' || t.id === 'cc') { const f = curF(); const st = fst(); st.code = Object.assign({}, st.code && typeof st.code === 'object' ? st.code : {}); st.code[t.id === 'cr' ? 'r' : 'c'] = t.value === '' ? null : +t.value;
+    if (st.code.r != null && st.code.c != null) { const auto = (f.code.cols[st.code.c] + ', ' + f.code.rows[st.code.r][0]).toLowerCase(); if (!st.esp || st.esp === st.auto) st.esp = auto; st.auto = auto; } return render(true); }
+  if (t.id === 'selcat') { S.cat = t.value ? +t.value : null; S.fi = null; S.hl = []; return render(true); }
+});
+document.addEventListener('input', ev => {
+  const t = ev.target;
+  if (t.dataset.f) { S.caso[t.dataset.f] = t.value; return refreshSide(); }
+  if (t.id === 'q') { S.q = t.value; const pos = t.selectionStart; render(true); const n = document.getElementById('q'); n.focus(); n.setSelectionRange(pos, pos); return; }
+  if (t.id === 'nom' || t.id === 'esp') { const st = fst(); st[t.id] = t.value; const f = curF(); document.getElementById('dxprev').innerHTML = dxHTML(dxText(f, st)); return refreshSide(); }
+});
+render();
+};
+</script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import { initializeAuth, indexedDBLocalPersistence, browserLocalPersistence, inMemoryPersistence, signInAnonymously } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import { getFirestore, collection, getDocs, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+const cfg = {"apiKey": "AIzaSyD-7bV0ed4u8yEqjeg3Lb2iCoY4aiI1sNQ", "authDomain": "ruta-diagnostica.firebaseapp.com", "projectId": "ruta-diagnostica", "storageBucket": "ruta-diagnostica.firebasestorage.app", "messagingSenderId": "1029813580972", "appId": "1:1029813580972:web:cfbb7f6e10edd0e6791b09"};
+const APPCHECK_KEY = "";
+const VER = "23";
+const msg = t => { document.getElementById('bootmsg').innerHTML = t; };
+let db;
+async function boot() {
+  const app = initializeApp(cfg);
+  if (APPCHECK_KEY) {
+    const { initializeAppCheck, ReCaptchaEnterpriseProvider } = await import("https://www.gstatic.com/firebasejs/13.4.0/firebase-app-check.js");
+    initializeAppCheck(app, { provider: new ReCaptchaEnterpriseProvider(APPCHECK_KEY), isTokenAutoRefreshEnabled: true });
+  }
+  const auth = initializeAuth(app, { persistence: [indexedDBLocalPersistence, browserLocalPersistence, inMemoryPersistence] });
+  if (!auth.currentUser) await signInAnonymously(auth);
+  db = getFirestore(app);
+  const snap = await getDocs(collection(db, 'contenido'));
+  const m = {}; snap.forEach(x => { m[x.id] = JSON.parse(x.data().j); });
+  if (!m.base) throw new Error('sin-contenido');
+  const D = m.base;
+  D.cats.forEach((c, i) => { const k = 'cap' + String(i + 1).padStart(2, '0'); if (!m[k]) throw new Error('falta ' + k); c.fichas = m[k]; });
+  window.__rutaStart(D);
+  document.getElementById('boot').remove();
+  document.getElementById('fbk').hidden = false;
+}
+function start() {
+  boot().catch(e => {
+    console.error(e);
+    msg('No se pudo cargar el programa. Revise su conexión a internet y vuelva a intentarlo.<br><small style="color:#999">(' + (e.code || e.message || e) + ')</small><br><button type="button" onclick="location.reload()">Reintentar</button>');
+  });
+}
+start();
+const dlg = document.getElementById('fbkd'), ta = document.getElementById('fbkt');
+document.getElementById('fbk').onclick = () => { dlg.classList.add('on'); ta.focus(); };
+document.getElementById('fbkc').onclick = () => dlg.classList.remove('on');
+document.getElementById('fbks').onclick = async () => {
+  const texto = ta.value.trim(); if (!texto) { ta.focus(); return; }
+  const btn = document.getElementById('fbks'); btn.disabled = true;
+  const paso = ((document.querySelector('#steps button.on') || {}).textContent || '').replace(/^\s*\d+\s*/, '');
+  try {
+    await addDoc(collection(db, 'comentarios'), { texto, paso: paso.trim().slice(0, 60), version: VER, fecha: serverTimestamp() });
+    ta.value = ''; dlg.classList.remove('on'); alertToast('¡Gracias! Su comentario se envió.');
+  } catch (e) { console.error(e); alertToast('No se pudo enviar. Intente de nuevo.'); }
+  btn.disabled = false;
+};
+function alertToast(t) { const el = document.getElementById('toast'); el.textContent = t; el.classList.add('show'); setTimeout(() => el.classList.remove('show'), 2600); }
+</script>
+</body>
+</html>
