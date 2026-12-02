@@ -619,7 +619,7 @@ function vFicha() {
     ${v === 'no' ? `<div class="dqr ok">✓ Descartado</div><label class="dqc"><input type="checkbox" data-inc="${i}" ${st.inc && st.inc[i] ? 'checked' : ''}><span>Incluir en el informe, con la razón${st.inc && st.inc[i] && q[3] ? `: <span class="mut">${esc(q[3])}</span>` : ''}</span></label>` : v === 'si' ? `<div class="dqr rv">⚠ ${esc(q[1] || 'Revisar.')}</div>` : ''}
     ${T ? `<button class="lnk" data-vc="${i}">${st.vc[i] ? 'Ocultar criterios ▴' : 'Ver criterios de ' + esc(cleanName(T.nombre)) + ' ▾'}</button>${st.vc[i] ? critHTML(T) : ''}` : ''}</div>`; }).join(''); })() : f.conf.map((x, i) => `<label class="chk ${st.conf[i] ? 'on' : ''}"><input type="checkbox" data-conf="${i}" ${st.conf[i] ? 'checked' : ''}><span>${esc(nm(x))}</span><span class="to">${st.conf[i] ? 'Descartado' : ''}</span></label>`).join('')}
   </section>${c.antes ? `<div class="panel"><b>Antes de concluir.</b> ${esc(nm(c.antes))}</div>` : ''}
-  <div class="btns"><button class="btn red" data-act="add">${all || !f.full ? 'Añadir al resultado' : e.status === 'pend' ? 'Añadir como pendiente de revisar' : 'Añadir como hipótesis no confirmada'}</button><button class="btn ghost" data-act="clearf">Limpiar ficha</button></div>` + nav();
+  <div class="btns"><button class="btn red" data-act="add">${S.dx.some(x => x.key === fkey()) ? 'Actualizar en el resultado' : all || !f.full ? 'Añadir al resultado' : e.status === 'pend' ? 'Añadir como pendiente de revisar' : 'Añadir como hipótesis no confirmada'}</button><button class="btn ghost" data-act="clearf">Limpiar ficha</button></div>` + nav();
 }
 const NOTE = 'Este resultado es una impresión diagnóstica basada en los signos y síntomas marcados. Para concluir el diagnóstico, confirme los criterios, los especificadores y el diagnóstico diferencial en el DSM-5-TR, junto con la evaluación clínica completa: entrevista, examen mental, historia e informantes.';
 function summaryParts() {
@@ -724,7 +724,8 @@ function recCond() {
   if (riskOn()) r.push(['ries', 'Evaluación del riesgo y elaboración de un plan de seguridad']);
   if (crit || chs.has(12) || sxA.some(a => a.a === 'Sueño' || /sueñ|dorm|insomn/i.test(a.s))) r.push(['sue', 'Higiene del sueño']);
   if (S.desc[0] === 'si' || chs.has(16) || sxA.some(a => a.a === 'Consumo de sustancias y juego')) r.push(['cons', 'Intervención sobre el consumo de sustancias']);
-  if ([5, 6, 7].some(c => chs.has(c))) r.push(['ans', 'Entrenamiento en técnicas de manejo de la ansiedad y relajación']);
+  const dxc = new Set(S.dx.map(x => +String(x.key).split('-')[0]));
+  if ([5, 6, 7].some(c => dxc.has(c)) || sxA.some(a => a.a === 'Miedo y ansiedad')) r.push(['ans', 'Entrenamiento en técnicas de manejo de la ansiedad y relajación']);
   const age = parseFloat(S.caso.edad); if (age < 18) r.push(['fam', 'Orientación a la familia o cuidadores y coordinación con la escuela']);
   return r;
 }
@@ -793,7 +794,9 @@ function refreshSide() { document.getElementById('exp').innerHTML = vExp(); docu
 function toast(t) { const el = document.getElementById('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove('show'), 1800); }
 function go(step) { S.step = step; S.confirmNew = false; S.ask = null; render(); window.scrollTo(0, 0); }
 function addDx() { const f = curF(); const st = fst(); const e = evalF(f, st); const ok = allOK(f, st, e);
-  S.dx.push({texto:dxText(f, st), ok, pend:!!f.full && e.status === 'pend', full:!!f.full, falta:f.full ? (e.status === 'pend' ? pendTxt(e) : noTxtL(e)) : '', conf:f.conf.map((x, i) => st.conf[i] ? xn(f, i) : null).filter(Boolean), confr:f.conf.map((x, i) => st.conf[i] && st.inc && st.inc[i] ? [xn(f, i), (f.dq && f.dq[i] && f.dq[i][3]) || ''] : null).filter(Boolean), rev:f.conf.map((x, i) => st.rev && st.rev[i] ? xn(f, i) : null).filter(Boolean), key:fkey()});
+  const nd = ({texto:dxText(f, st), ok, pend:!!f.full && e.status === 'pend', full:!!f.full, falta:f.full ? (e.status === 'pend' ? pendTxt(e) : noTxtL(e)) : '', conf:f.conf.map((x, i) => st.conf[i] ? xn(f, i) : null).filter(Boolean), confr:f.conf.map((x, i) => st.conf[i] && st.inc && st.inc[i] ? [xn(f, i), (f.dq && f.dq[i] && f.dq[i][3]) || ''] : null).filter(Boolean), rev:f.conf.map((x, i) => st.rev && st.rev[i] ? xn(f, i) : null).filter(Boolean), key:fkey()});
+  const old = S.dx.findIndex(x => x.key === nd.key); if (old >= 0) { S.dx[old] = nd; return toast('Diagnóstico actualizado en el resultado'); }
+  S.dx.push(nd);
   const nOk = S.dx.filter(x => x.ok).length; toast(!ok ? (S.dx[S.dx.length - 1].pend ? 'Añadido como pendiente de revisar' : 'Añadido como hipótesis no confirmada') : nOk > 1 ? 'Añadido como comorbilidad' : 'Añadido como diagnóstico principal'); }
 function dxLabel(x) { if (!x.ok) return x.pend ? 'Pendiente de revisar' : 'Hipótesis no confirmada'; const okList = S.dx.filter(y => y.ok); return okList.indexOf(x) > 0 ? 'Comorbilidad' : 'Diagnóstico principal'; }
 const noTxt = x => x.pend ? 'Faltan por revisar los criterios ' + x.falta + ' del DSM-5-TR: todavía no hay resultado.' : x.full ? 'No cumple todos los criterios del DSM-5-TR' + (x.falta ? ' (no cumple: ' + x.falta + ')' : '') + ': no se puede dar este diagnóstico.' : 'No cumple todos los requisitos marcados en la ficha.';
@@ -883,7 +886,7 @@ import { initializeAuth, indexedDBLocalPersistence, browserLocalPersistence, inM
 import { getFirestore, collection, getDocs, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 const cfg = {"apiKey": "AIzaSyD-7bV0ed4u8yEqjeg3Lb2iCoY4aiI1sNQ", "authDomain": "ruta-diagnostica.firebaseapp.com", "projectId": "ruta-diagnostica", "storageBucket": "ruta-diagnostica.firebasestorage.app", "messagingSenderId": "1029813580972", "appId": "1:1029813580972:web:cfbb7f6e10edd0e6791b09"};
 const APPCHECK_KEY = "6Le4EzsuAAAAAPH9YjO7X7jQj_WrYQbJ6Cl0ypNl";
-const VER = "28";
+const VER = "29";
 const msg = t => { document.getElementById('bootmsg').innerHTML = t; };
 let db, auth;
 function init() {
