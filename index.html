@@ -382,7 +382,7 @@ const lc1 = t => t && t.length > 1 && t[1] === t[1].toLowerCase() ? t[0].toLower
 function difL(x) { const cr = x.confr || []; const inc = new Set(cr.map(r => r[0])); const rest = (x.conf || []).filter(c => !inc.has(c));
   return {det:cr.map(([n, r]) => [dn(n), r ? 'se descarta porque ' + lc1(r).replace(/\.$/, '') + '.' : 'descartado.']), rest:rest.map(dn), rev:(x.rev || []).map(dn)}; }
 function critHTML(T) { return `<div class="vcx"><div class="mut">Se exigen: ${esc(T.min || '')}</div><ul>${T.items.map(it => it.k === 'h' ? `<li class="h">${esc(it.t)}</li>` : it.k === 'c' ? `<li>${it.n}. ${esc(it.t)}</li>` : `<li class="h">${esc(it.t)}</li>`).join('')}</ul></div>`; }
-function nm(t) { return String(t ?? '').replace(/\(cat\. (\d{1,2})\)/g, (m, n) => +n <= 22 ? '(' + CN(+n) + ')' : m).replace(/\bcat\. (\d{1,2})\b/g, (m, n) => +n <= 22 ? CN(+n) : m).replace(/\bcategor[ií]as? (\d{1,2})\b/gi, (m, n) => +n <= 22 ? 'capítulo «' + CN(+n) + '»' : m); }
+function nm(t) { return String(t ?? '').replace(/\(cat\. (\d{1,2})\)/g, (m, n) => +n <= 22 ? '(' + CN(+n) + ')' : m).replace(/\bcat\. (\d{1,2})\b/g, (m, n) => +n <= 22 ? CN(+n) : m).replace(/\b(de|a) la categor[ií]a (\d{1,2})\b/gi, (m, p, n) => +n <= 22 ? (p.toLowerCase() === 'de' ? 'del' : 'al') + ' capítulo «' + CN(+n) + '»' : m).replace(/\b(c)ategor[ií]as? (\d{1,2})\b/gi, (m, c, n) => +n <= 22 ? (c === 'C' ? 'Capítulo' : 'capítulo') + ' «' + CN(+n) + '»' : m).replace(/\ba la (\d{1,2})(?=[;.,])/g, (m, n) => +n >= 1 && +n <= 22 ? 'al capítulo «' + CN(+n) + '»' : m); }
 function nmNums(t) { return nm(t).replace(/(^|[:(]\s?|,\s|\s[oy]\s|\ben\s)(\d{1,2})(?=[.,)\s]|$)/g, (m, p, n) => +n >= 1 && +n <= 22 ? p + CN(+n) : m); }
 const NEG = [[/^No se atribuyen? a /, 'que se deba a '], [/^No se explican? mejor por /, 'que se explique mejor por '], [/^No ocurren? solo (durante|en) /, 'que ocurra solo $1 '], [/^No se debe a /, 'que se deba a '], [/^No forma parte de /, 'que forme parte de '], [/^No es un duelo/, 'que sea un duelo'], [/^No cumple criterios de /, 'que cumpla criterios de '], [/^Nunca se (?:cumplieron|han cumplido) /, 'que se hayan cumplido '], [/^Nunca ha habido /, 'que haya habido ']];
 function itemHTML(t) {
@@ -542,7 +542,7 @@ function vCat() {
   if (!S.cat) return h + `<p class="mut" style="margin-top:12px">Marque síntomas en el paso anterior o elija un capítulo.</p>` + nav();
   const c = cat(S.cat); const sg = suggested(c);
   h += `<h3>Cuándo pensar en este capítulo</h3><ul>${c.cuando.map(x => `<li>${esc(nm(x))}</li>`).join('')}</ul>
-  <h3>Pregunta clave <span class="opc">(opcional)</span>: ${esc(c.pregunta)}</h3>${c.ops.map((o, i) => `<button class="opt" data-op="${i}"><span>${esc(o[0])}</span><b>${esc(o[1])}</b></button>`).join('')}
+  <h3>Pregunta clave <span class="opc">(opcional)</span>: ${esc(c.pregunta)}</h3>${c.ops.map((o, i) => `<button class="opt" data-op="${i}"><span>${esc(o[0])}</span><b>${esc(nm(o[1]))}</b></button>`).join('')}
   <h3>Trastornos de este capítulo</h3><p class="mut">Abra la ficha del trastorno para confirmar sus criterios.${sg.size || (S.hl || []).length ? ' En rojo, las sugeridas por los síntomas marcados o por la pregunta clave.' : ''}</p>
   <div class="fl">${c.fichas.map((f, j) => { const st = stFor(c.n, j, false); const e = st ? evalF(f, st) : null; const nl = linked(c.n, j).size;
     return `<button class="fc ${sg.has(j) || (S.hl || []).includes(j) ? 'sug' : ''}" data-fi="${j}" id="fc${j}"><b>${esc(f.nombre)}</b><small>${nl ? `${nl} criterio${nl > 1 ? 's' : ''} marcado${nl > 1 ? 's' : ''} en Síntomas · ` : ''}${e ? (e.status === 'manual' ? 'Revisión manual' : f.full ? (allOK(f, st, e) ? 'Cumple todos los criterios' : e.status === 'pend' ? 'En revisión' : 'No cumple todos los criterios') : e.status === 'ok' ? 'Cumple el mínimo' : 'En revisión') + ' · ' : ''}${esc(f.dur || '')}</small></button>`; }).join('')}</div>
@@ -886,7 +886,7 @@ import { initializeAuth, indexedDBLocalPersistence, browserLocalPersistence, inM
 import { getFirestore, collection, getDocs, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 const cfg = {"apiKey": "AIzaSyD-7bV0ed4u8yEqjeg3Lb2iCoY4aiI1sNQ", "authDomain": "ruta-diagnostica.firebaseapp.com", "projectId": "ruta-diagnostica", "storageBucket": "ruta-diagnostica.firebasestorage.app", "messagingSenderId": "1029813580972", "appId": "1:1029813580972:web:cfbb7f6e10edd0e6791b09"};
 const APPCHECK_KEY = "6Le4EzsuAAAAAPH9YjO7X7jQj_WrYQbJ6Cl0ypNl";
-const VER = "29";
+const VER = "30";
 const msg = t => { document.getElementById('bootmsg').innerHTML = t; };
 let db, auth;
 function init() {
