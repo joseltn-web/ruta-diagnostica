@@ -1,6 +1,6 @@
 {
-  "name": "Ruta diagnóstica DSM-5-TR",
-  "short_name": "Ruta DSM",
+  "name": "Ruta diagnóstica",
+  "short_name": "Ruta diagnóstica",
   "description": "De los signos y síntomas al diagnóstico, criterio por criterio.",
   "lang": "es",
   "start_url": "./",
