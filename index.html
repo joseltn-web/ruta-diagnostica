@@ -740,68 +740,7 @@ function verExp() { cerrarExp(); const d = document.createElement('div'); d.id =
 function cerrarExp() { const d = document.getElementById('prev'); if (d) d.remove(); document.body.classList.remove('pv'); }
 function descargarWord() {
   const base = String(S.caso.nombre || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9 _-]/g, '').trim().replace(/\s+/g, '_').slice(0, 60) || 'caso';
-  const doc = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>Formulación diagnóstica</title><style>@page{size:21.59cm 27.94cm;margin:2.54cm}</style></head><body>${summaryHTML()}<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-import { initializeAuth, indexedDBLocalPersistence, browserLocalPersistence, inMemoryPersistence, signInAnonymously } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import { getFirestore, collection, getDocs, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-const cfg = {"apiKey": "AIzaSyD-7bV0ed4u8yEqjeg3Lb2iCoY4aiI1sNQ", "authDomain": "ruta-diagnostica.firebaseapp.com", "projectId": "ruta-diagnostica", "storageBucket": "ruta-diagnostica.firebasestorage.app", "messagingSenderId": "1029813580972", "appId": "1:1029813580972:web:cfbb7f6e10edd0e6791b09"};
-const APPCHECK_KEY = "6Le4EzsuAAAAAPH9YjO7X7jQj_WrYQbJ6Cl0ypNl";
-const VER = "33";
-const msg = t => { document.getElementById('bootmsg').innerHTML = t; };
-let db, auth;
-function init() {
-  const app = initializeApp(cfg);
-  if (APPCHECK_KEY) {
-    return import("https://www.gstatic.com/firebasejs/13.4.0/firebase-app-check.js").then(({ initializeAppCheck, ReCaptchaEnterpriseProvider }) => { initializeAppCheck(app, { provider: new ReCaptchaEnterpriseProvider(APPCHECK_KEY), isTokenAutoRefreshEnabled: true }); return app; });
-  }
-  return Promise.resolve(app);
-}
-const ready = init().then(app => {
-  auth = initializeAuth(app, { persistence: [indexedDBLocalPersistence, browserLocalPersistence, inMemoryPersistence] });
-  db = getFirestore(app);
-});
-async function boot() {
-  await ready;
-  await auth.authStateReady();
-  if (!auth.currentUser) await signInAnonymously(auth);
-  const snap = await getDocs(collection(db, 'contenido'));
-  const m = {}; snap.forEach(x => { m[x.id] = JSON.parse(x.data().j); });
-  if (!m.base) throw new Error('sin-contenido');
-  const D = m.base;
-  D.cats.forEach((c, i) => { const k = 'cap' + String(i + 1).padStart(2, '0'); if (!m[k]) throw new Error('falta ' + k); c.fichas = m[k]; });
-  window.__rutaStart(D);
-  document.getElementById('boot').remove();
-  document.getElementById('fbk').hidden = false;
-}
-const wait = ms => new Promise(r => setTimeout(r, ms));
-async function start() {
-  for (let i = 0; i < 3; i++) {
-    try { return await boot(); }
-    catch (e) {
-      console.error(e);
-      if (i < 2 && /network|unavailable|deadline/i.test(String(e.code || e.message))) { msg('Conectando… (intento ' + (i + 2) + ' de 3)'); await wait(1500 * (i + 1)); continue; }
-      msg('No se pudo cargar el programa. Revise su conexión a internet y vuelva a intentarlo.<br><small style="color:#999">(' + (e.code || e.message || e) + ')</small><br><button type="button" onclick="location.reload()">Reintentar</button>');
-      return;
-    }
-  }
-}
-start();
-const dlg = document.getElementById('fbkd'), ta = document.getElementById('fbkt');
-document.getElementById('fbk').onclick = () => { dlg.classList.add('on'); ta.focus(); };
-document.getElementById('fbkc').onclick = () => dlg.classList.remove('on');
-document.getElementById('fbks').onclick = async () => {
-  const texto = ta.value.trim(); if (!texto) { ta.focus(); return; }
-  const btn = document.getElementById('fbks'); btn.disabled = true;
-  const paso = ((document.querySelector('#steps button.on') || {}).textContent || '').replace(/^\s*\d+\s*/, '');
-  try {
-    await addDoc(collection(db, 'comentarios'), { texto, paso: paso.trim().slice(0, 60), version: VER, fecha: serverTimestamp() });
-    ta.value = ''; dlg.classList.remove('on'); alertToast('¡Gracias! Su comentario se envió.');
-  } catch (e) { console.error(e); alertToast('No se pudo enviar. Intente de nuevo.'); }
-  btn.disabled = false;
-};
-function alertToast(t) { const el = document.getElementById('toast'); el.textContent = t; el.classList.add('show'); setTimeout(() => el.classList.remove('show'), 2600); }
-</script>
-</body></html>`;
+  const doc = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>Formulación diagnóstica</title><style>@page{size:21.59cm 27.94cm;margin:2.54cm}</style></head><body>${summaryHTML()}</body></html>`;
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff', doc], {type:'application/msword'}));
   a.download = 'Formulacion_diagnostica_' + base + '.doc'; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast('Expediente descargado: ábralo con Word'); }
@@ -1013,6 +952,67 @@ document.addEventListener('input', ev => {
 });
 render();
 };
+</script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import { initializeAuth, indexedDBLocalPersistence, browserLocalPersistence, inMemoryPersistence, signInAnonymously } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import { getFirestore, collection, getDocs, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+const cfg = {"apiKey": "AIzaSyD-7bV0ed4u8yEqjeg3Lb2iCoY4aiI1sNQ", "authDomain": "ruta-diagnostica.firebaseapp.com", "projectId": "ruta-diagnostica", "storageBucket": "ruta-diagnostica.firebasestorage.app", "messagingSenderId": "1029813580972", "appId": "1:1029813580972:web:cfbb7f6e10edd0e6791b09"};
+const APPCHECK_KEY = "6Le4EzsuAAAAAPH9YjO7X7jQj_WrYQbJ6Cl0ypNl";
+const VER = "33";
+const msg = t => { document.getElementById('bootmsg').innerHTML = t; };
+let db, auth;
+function init() {
+  const app = initializeApp(cfg);
+  if (APPCHECK_KEY) {
+    return import("https://www.gstatic.com/firebasejs/13.4.0/firebase-app-check.js").then(({ initializeAppCheck, ReCaptchaEnterpriseProvider }) => { initializeAppCheck(app, { provider: new ReCaptchaEnterpriseProvider(APPCHECK_KEY), isTokenAutoRefreshEnabled: true }); return app; });
+  }
+  return Promise.resolve(app);
+}
+const ready = init().then(app => {
+  auth = initializeAuth(app, { persistence: [indexedDBLocalPersistence, browserLocalPersistence, inMemoryPersistence] });
+  db = getFirestore(app);
+});
+async function boot() {
+  await ready;
+  await auth.authStateReady();
+  if (!auth.currentUser) await signInAnonymously(auth);
+  const snap = await getDocs(collection(db, 'contenido'));
+  const m = {}; snap.forEach(x => { m[x.id] = JSON.parse(x.data().j); });
+  if (!m.base) throw new Error('sin-contenido');
+  const D = m.base;
+  D.cats.forEach((c, i) => { const k = 'cap' + String(i + 1).padStart(2, '0'); if (!m[k]) throw new Error('falta ' + k); c.fichas = m[k]; });
+  window.__rutaStart(D);
+  document.getElementById('boot').remove();
+  document.getElementById('fbk').hidden = false;
+}
+const wait = ms => new Promise(r => setTimeout(r, ms));
+async function start() {
+  for (let i = 0; i < 3; i++) {
+    try { return await boot(); }
+    catch (e) {
+      console.error(e);
+      if (i < 2 && /network|unavailable|deadline/i.test(String(e.code || e.message))) { msg('Conectando… (intento ' + (i + 2) + ' de 3)'); await wait(1500 * (i + 1)); continue; }
+      msg('No se pudo cargar el programa. Revise su conexión a internet y vuelva a intentarlo.<br><small style="color:#999">(' + (e.code || e.message || e) + ')</small><br><button type="button" onclick="location.reload()">Reintentar</button>');
+      return;
+    }
+  }
+}
+start();
+const dlg = document.getElementById('fbkd'), ta = document.getElementById('fbkt');
+document.getElementById('fbk').onclick = () => { dlg.classList.add('on'); ta.focus(); };
+document.getElementById('fbkc').onclick = () => dlg.classList.remove('on');
+document.getElementById('fbks').onclick = async () => {
+  const texto = ta.value.trim(); if (!texto) { ta.focus(); return; }
+  const btn = document.getElementById('fbks'); btn.disabled = true;
+  const paso = ((document.querySelector('#steps button.on') || {}).textContent || '').replace(/^\s*\d+\s*/, '');
+  try {
+    await addDoc(collection(db, 'comentarios'), { texto, paso: paso.trim().slice(0, 60), version: VER, fecha: serverTimestamp() });
+    ta.value = ''; dlg.classList.remove('on'); alertToast('¡Gracias! Su comentario se envió.');
+  } catch (e) { console.error(e); alertToast('No se pudo enviar. Intente de nuevo.'); }
+  btn.disabled = false;
+};
+function alertToast(t) { const el = document.getElementById('toast'); el.textContent = t; el.classList.add('show'); setTimeout(() => el.classList.remove('show'), 2600); }
 </script>
 </body>
 </html>
